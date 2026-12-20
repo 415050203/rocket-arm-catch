@@ -1,0 +1,24 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Editor / OS / Local secrets
+node_modules/
+.env
+.env.*
+!.env.example
+configs/local.json
+*.lck
+.DS_Store
+Thumbs.db
+
+# Temporary RL smoke-test outputs
+results/week3_rl_smoke/

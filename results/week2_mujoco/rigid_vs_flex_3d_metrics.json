@@ -1,0 +1,34 @@
+{
+  "rigid": {
+    "system": "TRUSS_3D_RIGID",
+    "flexible": false,
+    "engine_cutoff_time_s": 0.786,
+    "peak_pin_fn_kN": 602.8099824578715,
+    "peak_hull_fn_kN": 499.23227253962216,
+    "peak_total_fz_kN": 561.870398741201,
+    "steady_fz_kN": 293.7819614129609,
+    "max_tip_horiz_def_cm": 1.7763568394002505e-13,
+    "max_tip_vert_def_cm": 0.0,
+    "max_combined_moment_kNm": 5149.321342387144,
+    "max_tilt_deg": 3.784065174224947,
+    "final_tilt_deg": 3.157774081796329,
+    "final_pin_z_m": 0.9702846646614081,
+    "catch_success": true
+  },
+  "flexible": {
+    "system": "TRUSS_3D",
+    "flexible": true,
+    "engine_cutoff_time_s": 0.794,
+    "peak_pin_fn_kN": 622.9321743719863,
+    "peak_hull_fn_kN": 458.2029075083193,
+    "peak_total_fz_kN": 632.784392763127,
+    "steady_fz_kN": 292.91643448587587,
+    "max_tip_horiz_def_cm": 6.926086542484644,
+    "max_tip_vert_def_cm": 18.685401092467927,
+    "max_combined_moment_kNm": 6215.429781510673,
+    "max_tilt_deg": 3.861149698092929,
+    "final_tilt_deg": 3.3589250682614327,
+    "final_pin_z_m": 0.9330185393229975,
+    "catch_success": true
+  }
+}

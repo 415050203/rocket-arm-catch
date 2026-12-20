@@ -1,0 +1,378 @@
+<mujoco model="rocket_dual_arm_catch_3d">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002000" gravity="0 0 -9.810000" integrator="implicitfast"
+          cone="pyramidal" iterations="100" tolerance="1e-10"/>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.72 0.84 0.96" rgb2="0.95 0.97 1.0" width="512" height="512"/>
+    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.82 0.84 0.86" rgb2="0.74 0.77 0.80" width="256" height="256"/>
+    <material name="ground_mat" texture="grid_tex" texrepeat="16 16" reflectance="0.08"/>
+  </asset>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.42 0.44 0.48" diffuse="0.72 0.72 0.70" specular="0.25 0.25 0.25"/>
+  </visual>
+
+  <worldbody>
+    <light pos="18 -16 32" dir="-0.45 0.35 -0.82" diffuse="0.85 0.85 0.82"/>
+    <light pos="-10 20 25" dir="0.3 -0.5 -0.8" diffuse="0.45 0.45 0.50"/>
+
+    <camera name="iso_view" pos="22 -24 12" xyaxes="0.74 0.67 0 -0.25 0.28 0.93"/>
+    <camera name="closeup_pins" pos="15 -13 6.5" xyaxes="0.68 0.73 0 -0.24 0.22 0.94"/>
+    <camera name="top_view" pos="6.5 0 28" quat="1 0 0 0"/>
+    <camera name="front_view" pos="28 0 -4" xyaxes="0 1 0 0 0 1"/>
+
+    <geom name="launch_pad" type="plane" pos="0 0 -24" size="60 60 1"
+          contype="0" conaffinity="0" material="ground_mat"/>
+
+    <!-- Open steel lattice launch/catch tower -->
+    <geom name="twr_col_1" type="capsule" fromto="-4.6 -3.1 -24 -4.6 -3.1 17" size="0.26" contype="0" conaffinity="0" rgba="0.28 0.31 0.36 1"/>
+    <geom name="twr_col_2" type="capsule" fromto="-4.6  3.1 -24 -4.6  3.1 17" size="0.26" contype="0" conaffinity="0" rgba="0.28 0.31 0.36 1"/>
+    <geom name="twr_col_3" type="capsule" fromto="-1.0 -3.1 -24 -1.0 -3.1 17" size="0.26" contype="0" conaffinity="0" rgba="0.28 0.31 0.36 1"/>
+    <geom name="twr_col_4" type="capsule" fromto="-1.0  3.1 -24 -1.0  3.1 17" size="0.26" contype="0" conaffinity="0" rgba="0.28 0.31 0.36 1"/>
+    <geom name="twr_rail_1" type="box" pos="-0.82 -3.1 -3.5" size="0.12 0.16 20.5" contype="0" conaffinity="0" rgba="0.55 0.58 0.62 1"/>
+    <geom name="twr_rail_2" type="box" pos="-0.82  3.1 -3.5" size="0.12 0.16 20.5" contype="0" conaffinity="0" rgba="0.55 0.58 0.62 1"/>
+    <geom name="twr_b1_f" type="capsule" fromto="-1.0 -3.1 -20 -1.0 3.1 -20" size="0.14" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+    <geom name="twr_b2_f" type="capsule" fromto="-1.0 -3.1 -12 -1.0 3.1 -12" size="0.14" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+    <geom name="twr_b3_f" type="capsule" fromto="-1.0 -3.1  -4 -1.0 3.1  -4" size="0.14" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+    <geom name="twr_b4_f" type="capsule" fromto="-1.0 -3.1   4 -1.0 3.1   4" size="0.14" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+    <geom name="twr_b5_f" type="capsule" fromto="-1.0 -3.1  12 -1.0 3.1  12" size="0.14" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+    <geom name="twr_x1a"  type="capsule" fromto="-1.0 -3.1 -20 -4.6 -3.1 -12" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x1b"  type="capsule" fromto="-4.6 -3.1 -20 -1.0 -3.1 -12" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x2a"  type="capsule" fromto="-1.0 -3.1 -12 -4.6 -3.1  -4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x2b"  type="capsule" fromto="-4.6 -3.1 -12 -1.0 -3.1  -4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x3a"  type="capsule" fromto="-1.0 -3.1  -4 -4.6 -3.1   4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x3b"  type="capsule" fromto="-4.6 -3.1  -4 -1.0 -3.1   4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x4a"  type="capsule" fromto="-1.0 -3.1   4 -4.6 -3.1  12" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x4b"  type="capsule" fromto="-4.6 -3.1   4 -1.0 -3.1  12" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x5a"  type="capsule" fromto="-1.0  3.1  -4 -4.6  3.1   4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x5b"  type="capsule" fromto="-4.6  3.1  -4 -1.0  3.1   4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x6a"  type="capsule" fromto="-1.0  3.1 -12 -4.6  3.1  -4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_x6b"  type="capsule" fromto="-4.6  3.1 -12 -1.0  3.1  -4" size="0.11" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+    <geom name="twr_top_cap" type="box" pos="-2.8 0 17.2" size="2.2 3.5 0.35" contype="0" conaffinity="0" rgba="0.22 0.25 0.30 1"/>
+    <geom name="tower_carriage" type="box" pos="-0.65 0 -0.45" size="0.72 3.950 1.55"
+          contype="0" conaffinity="0" rgba="0.20 0.23 0.28 1"/>
+    <geom name="top_hinge_pin" type="cylinder" pos="0 3.000000 -0.45" size="0.46 1.45"
+          contype="0" conaffinity="0" rgba="0.74 0.76 0.80 1"/>
+    <geom name="bot_hinge_pin" type="cylinder" pos="0 -3.000000 -0.45" size="0.46 1.45"
+          contype="0" conaffinity="0" rgba="0.74 0.76 0.80 1"/>
+
+    <body name="top_root_hub" pos="0 3.000000 0">
+      <inertial pos="0 0 0" mass="1.000000"
+                diaginertia="30.000000 30.000000 30.000000"/>
+      <joint name="top_root_drive" type="hinge" axis="0 0 1" pos="0 0 0" damping="20.000000" limited="true" range="-0.8 0.8"/>
+      <site name="top_root_site" pos="0 0 0" size="0.10" rgba="1 0.5 0 0"/>
+      <body name="top_seg_0" pos="0 0 0">
+        <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+        <joint name="top_flex_z_0" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="603180.000000" damping="1268.487540" limited="true" range="-0.6 0.6"/>
+        <joint name="top_flex_y_0" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="1206360.000000" damping="1793.912283" limited="true" range="-0.6 0.6"/>
+        <geom name="top_geom_0" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+        <geom name="top_rail_pad_0" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+        <geom name="top_bumper_0" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+        <geom name="top_tch_0_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+        <geom name="top_bch_0_0" type="capsule" fromto="0 -0.2450 -1.6500 2.0000 -0.2450 -1.4333" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+        <geom name="top_vpost_0_0" type="capsule" fromto="0 -0.2450 -1.6500 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_diag_0_0" type="capsule" fromto="0 -0.2450 -1.6500 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_tch_0_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+        <geom name="top_bch_0_1" type="capsule" fromto="0 0.2450 -1.6500 2.0000 0.2450 -1.4333" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+        <geom name="top_vpost_0_1" type="capsule" fromto="0 0.2450 -1.6500 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_diag_0_1" type="capsule" fromto="0 0.2450 -1.6500 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_xbot_0" type="capsule" fromto="0 -0.2450 -1.6500 0 0.2450 -1.6500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_xtop_0" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="top_hyd_ram_vis" type="capsule" fromto="-0.85 0.7200 -0.20 1.65 0.4050 -0.20" size="0.13" contype="0" conaffinity="0" rgba="0.78 0.80 0.83 1"/>
+        <site name="top_node_0" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+        <body name="top_seg_1" pos="2.000000 0 0">
+          <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+          <joint name="top_flex_z_1" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+          <joint name="top_flex_y_1" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+          <geom name="top_geom_1" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+          <geom name="top_rail_pad_1" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+          <geom name="top_bumper_1" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+          <geom name="top_tch_1_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+          <geom name="top_bch_1_0" type="capsule" fromto="0 -0.2450 -1.4333 2.0000 -0.2450 -1.2167" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+          <geom name="top_vpost_1_0" type="capsule" fromto="0 -0.2450 -1.4333 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="top_diag_1_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="top_tch_1_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+          <geom name="top_bch_1_1" type="capsule" fromto="0 0.2450 -1.4333 2.0000 0.2450 -1.2167" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+          <geom name="top_vpost_1_1" type="capsule" fromto="0 0.2450 -1.4333 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="top_diag_1_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="top_xbot_1" type="capsule" fromto="0 -0.2450 -1.4333 0 0.2450 -1.4333" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="top_xtop_1" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <site name="top_node_1" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+          <body name="top_seg_2" pos="2.000000 0 0">
+            <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+            <joint name="top_flex_z_2" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+            <joint name="top_flex_y_2" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+            <geom name="top_geom_2" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+            <geom name="top_rail_pad_2" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+            <geom name="top_bumper_2" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+            <geom name="top_tch_2_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+            <geom name="top_bch_2_0" type="capsule" fromto="0 -0.2450 -1.2167 2.0000 -0.2450 -1.0000" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+            <geom name="top_vpost_2_0" type="capsule" fromto="0 -0.2450 -1.2167 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="top_diag_2_0" type="capsule" fromto="0 -0.2450 -1.2167 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="top_tch_2_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+            <geom name="top_bch_2_1" type="capsule" fromto="0 0.2450 -1.2167 2.0000 0.2450 -1.0000" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+            <geom name="top_vpost_2_1" type="capsule" fromto="0 0.2450 -1.2167 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="top_diag_2_1" type="capsule" fromto="0 0.2450 -1.2167 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="top_xbot_2" type="capsule" fromto="0 -0.2450 -1.2167 0 0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="top_xtop_2" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <site name="top_node_2" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+            <body name="top_seg_3" pos="2.000000 0 0">
+              <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+              <joint name="top_flex_z_3" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+              <joint name="top_flex_y_3" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+              <geom name="top_geom_3" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+              <geom name="top_rail_pad_3" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+              <geom name="top_bumper_3" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+              <geom name="top_tch_3_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+              <geom name="top_bch_3_0" type="capsule" fromto="0 -0.2450 -1.0000 2.0000 -0.2450 -0.7833" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+              <geom name="top_vpost_3_0" type="capsule" fromto="0 -0.2450 -1.0000 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="top_diag_3_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="top_tch_3_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+              <geom name="top_bch_3_1" type="capsule" fromto="0 0.2450 -1.0000 2.0000 0.2450 -0.7833" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+              <geom name="top_vpost_3_1" type="capsule" fromto="0 0.2450 -1.0000 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="top_diag_3_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="top_xbot_3" type="capsule" fromto="0 -0.2450 -1.0000 0 0.2450 -1.0000" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="top_xtop_3" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <site name="top_node_3" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+              <site name="top_contact_site" pos="1.743384 0 0" size="0.10" rgba="0.95 0.25 0.15 0"/>
+              <body name="top_seg_4" pos="2.000000 0 0">
+                <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+                <joint name="top_flex_z_4" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+                <joint name="top_flex_y_4" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+                <geom name="top_geom_4" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+                <geom name="top_rail_pad_4" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+                <geom name="top_bumper_4" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+                <geom name="top_tch_4_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                <geom name="top_bch_4_0" type="capsule" fromto="0 -0.2450 -0.7833 2.0000 -0.2450 -0.5667" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                <geom name="top_vpost_4_0" type="capsule" fromto="0 -0.2450 -0.7833 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="top_diag_4_0" type="capsule" fromto="0 -0.2450 -0.7833 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="top_tch_4_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                <geom name="top_bch_4_1" type="capsule" fromto="0 0.2450 -0.7833 2.0000 0.2450 -0.5667" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                <geom name="top_vpost_4_1" type="capsule" fromto="0 0.2450 -0.7833 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="top_diag_4_1" type="capsule" fromto="0 0.2450 -0.7833 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="top_xbot_4" type="capsule" fromto="0 -0.2450 -0.7833 0 0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="top_xtop_4" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <site name="top_node_4" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+                <body name="top_seg_5" pos="2.000000 0 0">
+                  <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+                  <joint name="top_flex_z_5" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+                  <joint name="top_flex_y_5" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+                  <geom name="top_geom_5" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+                  <geom name="top_rail_pad_5" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+                  <geom name="top_bumper_5" type="box" pos="1.00000 -0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+                  <geom name="top_tch_5_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                  <geom name="top_bch_5_0" type="capsule" fromto="0 -0.2450 -0.5667 2.0000 -0.2450 -0.3500" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                  <geom name="top_vpost_5_0" type="capsule" fromto="0 -0.2450 -0.5667 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_diag_5_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -0.3500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_tippost_0" type="capsule" fromto="2.0000 -0.2450 -0.3500 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_tch_5_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                  <geom name="top_bch_5_1" type="capsule" fromto="0 0.2450 -0.5667 2.0000 0.2450 -0.3500" size="0.065" contype="0" conaffinity="0" rgba="0.24 0.30 0.38 1"/>
+                  <geom name="top_vpost_5_1" type="capsule" fromto="0 0.2450 -0.5667 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_diag_5_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -0.3500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_tippost_1" type="capsule" fromto="2.0000 0.2450 -0.3500 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_xbot_5" type="capsule" fromto="0 -0.2450 -0.5667 0 0.2450 -0.5667" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="top_xtop_5" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <site name="top_node_5" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+                  <site name="top_tip_site" pos="2.000000 0 0" size="0.10" rgba="0.15 0.85 0.35 0"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <body name="bot_root_hub" pos="0 -3.000000 0">
+      <inertial pos="0 0 0" mass="1.000000"
+                diaginertia="30.000000 30.000000 30.000000"/>
+      <joint name="bot_root_drive" type="hinge" axis="0 0 1" pos="0 0 0" damping="20.000000" limited="true" range="-0.8 0.8"/>
+      <site name="bot_root_site" pos="0 0 0" size="0.10" rgba="1 0.5 0 0"/>
+      <body name="bot_seg_0" pos="0 0 0">
+        <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+        <joint name="bot_flex_z_0" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="603180.000000" damping="1268.487540" limited="true" range="-0.6 0.6"/>
+        <joint name="bot_flex_y_0" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="1206360.000000" damping="1793.912283" limited="true" range="-0.6 0.6"/>
+        <geom name="bot_geom_0" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+        <geom name="bot_rail_pad_0" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+        <geom name="bot_bumper_0" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+        <geom name="bot_tch_0_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+        <geom name="bot_bch_0_0" type="capsule" fromto="0 -0.2450 -1.6500 2.0000 -0.2450 -1.4333" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+        <geom name="bot_vpost_0_0" type="capsule" fromto="0 -0.2450 -1.6500 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_diag_0_0" type="capsule" fromto="0 -0.2450 -1.6500 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_tch_0_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+        <geom name="bot_bch_0_1" type="capsule" fromto="0 0.2450 -1.6500 2.0000 0.2450 -1.4333" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+        <geom name="bot_vpost_0_1" type="capsule" fromto="0 0.2450 -1.6500 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_diag_0_1" type="capsule" fromto="0 0.2450 -1.6500 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_xbot_0" type="capsule" fromto="0 -0.2450 -1.6500 0 0.2450 -1.6500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_xtop_0" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+        <geom name="bot_hyd_ram_vis" type="capsule" fromto="-0.85 -0.7200 -0.20 1.65 -0.4050 -0.20" size="0.13" contype="0" conaffinity="0" rgba="0.78 0.80 0.83 1"/>
+        <site name="bot_node_0" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+        <body name="bot_seg_1" pos="2.000000 0 0">
+          <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+          <joint name="bot_flex_z_1" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+          <joint name="bot_flex_y_1" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+          <geom name="bot_geom_1" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+          <geom name="bot_rail_pad_1" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+          <geom name="bot_bumper_1" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+          <geom name="bot_tch_1_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+          <geom name="bot_bch_1_0" type="capsule" fromto="0 -0.2450 -1.4333 2.0000 -0.2450 -1.2167" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+          <geom name="bot_vpost_1_0" type="capsule" fromto="0 -0.2450 -1.4333 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="bot_diag_1_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="bot_tch_1_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+          <geom name="bot_bch_1_1" type="capsule" fromto="0 0.2450 -1.4333 2.0000 0.2450 -1.2167" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+          <geom name="bot_vpost_1_1" type="capsule" fromto="0 0.2450 -1.4333 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="bot_diag_1_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="bot_xbot_1" type="capsule" fromto="0 -0.2450 -1.4333 0 0.2450 -1.4333" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <geom name="bot_xtop_1" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+          <site name="bot_node_1" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+          <body name="bot_seg_2" pos="2.000000 0 0">
+            <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+            <joint name="bot_flex_z_2" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+            <joint name="bot_flex_y_2" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+            <geom name="bot_geom_2" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+            <geom name="bot_rail_pad_2" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+            <geom name="bot_bumper_2" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+            <geom name="bot_tch_2_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+            <geom name="bot_bch_2_0" type="capsule" fromto="0 -0.2450 -1.2167 2.0000 -0.2450 -1.0000" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+            <geom name="bot_vpost_2_0" type="capsule" fromto="0 -0.2450 -1.2167 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="bot_diag_2_0" type="capsule" fromto="0 -0.2450 -1.2167 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="bot_tch_2_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+            <geom name="bot_bch_2_1" type="capsule" fromto="0 0.2450 -1.2167 2.0000 0.2450 -1.0000" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+            <geom name="bot_vpost_2_1" type="capsule" fromto="0 0.2450 -1.2167 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="bot_diag_2_1" type="capsule" fromto="0 0.2450 -1.2167 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="bot_xbot_2" type="capsule" fromto="0 -0.2450 -1.2167 0 0.2450 -1.2167" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <geom name="bot_xtop_2" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+            <site name="bot_node_2" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+            <body name="bot_seg_3" pos="2.000000 0 0">
+              <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+              <joint name="bot_flex_z_3" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+              <joint name="bot_flex_y_3" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+              <geom name="bot_geom_3" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+              <geom name="bot_rail_pad_3" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+              <geom name="bot_bumper_3" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+              <geom name="bot_tch_3_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+              <geom name="bot_bch_3_0" type="capsule" fromto="0 -0.2450 -1.0000 2.0000 -0.2450 -0.7833" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+              <geom name="bot_vpost_3_0" type="capsule" fromto="0 -0.2450 -1.0000 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="bot_diag_3_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="bot_tch_3_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+              <geom name="bot_bch_3_1" type="capsule" fromto="0 0.2450 -1.0000 2.0000 0.2450 -0.7833" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+              <geom name="bot_vpost_3_1" type="capsule" fromto="0 0.2450 -1.0000 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="bot_diag_3_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="bot_xbot_3" type="capsule" fromto="0 -0.2450 -1.0000 0 0.2450 -1.0000" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <geom name="bot_xtop_3" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+              <site name="bot_node_3" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+              <site name="bot_contact_site" pos="1.743384 0 0" size="0.10" rgba="0.95 0.25 0.15 0"/>
+              <body name="bot_seg_4" pos="2.000000 0 0">
+                <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+                <joint name="bot_flex_z_4" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+                <joint name="bot_flex_y_4" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+                <geom name="bot_geom_4" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+                <geom name="bot_rail_pad_4" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+                <geom name="bot_bumper_4" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+                <geom name="bot_tch_4_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                <geom name="bot_bch_4_0" type="capsule" fromto="0 -0.2450 -0.7833 2.0000 -0.2450 -0.5667" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                <geom name="bot_vpost_4_0" type="capsule" fromto="0 -0.2450 -0.7833 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="bot_diag_4_0" type="capsule" fromto="0 -0.2450 -0.7833 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="bot_tch_4_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                <geom name="bot_bch_4_1" type="capsule" fromto="0 0.2450 -0.7833 2.0000 0.2450 -0.5667" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                <geom name="bot_vpost_4_1" type="capsule" fromto="0 0.2450 -0.7833 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="bot_diag_4_1" type="capsule" fromto="0 0.2450 -0.7833 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="bot_xbot_4" type="capsule" fromto="0 -0.2450 -0.7833 0 0.2450 -0.7833" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <geom name="bot_xtop_4" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                <site name="bot_node_4" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+                <body name="bot_seg_5" pos="2.000000 0 0">
+                  <inertial pos="1.000000 0 0" mass="2.000000" diaginertia="0.435000 1.041667 0.726667"/>
+                  <joint name="bot_flex_z_5" type="hinge" axis="0 0 1" pos="0 0 0" stiffness="301590.000000" damping="634.243770" limited="true" range="-0.6 0.6"/>
+                  <joint name="bot_flex_y_5" type="hinge" axis="0 1 0" pos="0 0 0" stiffness="603180.000000" damping="896.956141" limited="true" range="-0.6 0.6"/>
+                  <geom name="bot_geom_5" type="box" pos="1.000000 0 0" size="1.000000 0.300000 0.750000" contype="2" conaffinity="1" condim="3" friction="0.3 0.005 0.0001" solref="-407.89 -17.63" solimp="0.0721 0.4554 0.1026 0.5 2" rgba="0 0 0 0"/>
+                  <geom name="bot_rail_pad_5" type="box" pos="1.00000 0 0.70500" size="0.99000 0.27600 0.048" contype="0" conaffinity="0" rgba="0.93 0.62 0.12 1"/>
+                  <geom name="bot_bumper_5" type="box" pos="1.00000 0.27000 0.18750" size="0.98000 0.035 0.31500" contype="0" conaffinity="0" rgba="0.14 0.16 0.19 1"/>
+                  <geom name="bot_tch_5_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                  <geom name="bot_bch_5_0" type="capsule" fromto="0 -0.2450 -0.5667 2.0000 -0.2450 -0.3500" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                  <geom name="bot_vpost_5_0" type="capsule" fromto="0 -0.2450 -0.5667 0 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_diag_5_0" type="capsule" fromto="0 -0.2450 0.6700 2.0000 -0.2450 -0.3500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_tippost_0" type="capsule" fromto="2.0000 -0.2450 -0.3500 2.0000 -0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_tch_5_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 0.6700" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                  <geom name="bot_bch_5_1" type="capsule" fromto="0 0.2450 -0.5667 2.0000 0.2450 -0.3500" size="0.065" contype="0" conaffinity="0" rgba="0.22 0.32 0.38 1"/>
+                  <geom name="bot_vpost_5_1" type="capsule" fromto="0 0.2450 -0.5667 0 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_diag_5_1" type="capsule" fromto="0 0.2450 0.6700 2.0000 0.2450 -0.3500" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_tippost_1" type="capsule" fromto="2.0000 0.2450 -0.3500 2.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_xbot_5" type="capsule" fromto="0 -0.2450 -0.5667 0 0.2450 -0.5667" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <geom name="bot_xtop_5" type="capsule" fromto="1.0000 -0.2450 0.6700 1.0000 0.2450 0.6700" size="0.042" contype="0" conaffinity="0" rgba="0.34 0.40 0.48 1"/>
+                  <site name="bot_node_5" pos="0 0 0" size="0.06" rgba="0.9 0.8 0.1 0"/>
+                  <site name="bot_tip_site" pos="2.000000 0 0" size="0.10" rgba="0.15 0.85 0.35 0"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <body name="rocket" pos="0 0 0">
+      <freejoint name="rocket_free"/>
+      <inertial pos="0 0 0" mass="30.000000"
+                diaginertia="1600.000000 1600.000000 120.000000"/>
+
+      <geom name="rocket_hull_col" type="cylinder" pos="0 0 1.000000" size="2.000000 13.000000"
+            contype="1" conaffinity="2" condim="3" priority="1"
+            friction="0.3 0.005 0.0001" solref="-116.54 -5.03714" solimp="0.0721 0.4554 0.1026 0.5 2"
+            rgba="0.89 0.91 0.94 1"/>
+
+      <geom name="rocket_pin_pos_y" type="capsule"
+            fromto="0 1.850000 10.000000  0 3.150000 10.000000" size="0.240000"
+            contype="1" conaffinity="2" condim="3" priority="1"
+            friction="0.3 0.005 0.0001" solref="-203.945 -8.815" solimp="0.0721 0.4554 0.1026 0.5 2"
+            rgba="0.95 0.42 0.10 1"/>
+      <geom name="rocket_pin_neg_y" type="capsule"
+            fromto="0 -1.850000 10.000000  0 -3.150000 10.000000" size="0.240000"
+            contype="1" conaffinity="2" condim="3" priority="1"
+            friction="0.3 0.005 0.0001" solref="-203.945 -8.815" solimp="0.0721 0.4554 0.1026 0.5 2"
+            rgba="0.95 0.42 0.10 1"/>
+
+      <geom name="pin_collar_pos" type="box" pos="0 2.0800 10.0000" size="0.46 0.24 0.44"
+            contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_collar_neg" type="box" pos="0 -2.0800 10.0000" size="0.46 0.24 0.44"
+            contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_strut_pos" type="capsule" fromto="0 1.9500 8.8500 0 2.4200 9.7800"
+            size="0.12" contype="0" conaffinity="0" rgba="0.26 0.28 0.32 1"/>
+      <geom name="pin_strut_neg" type="capsule" fromto="0 -1.9500 8.8500 0 -2.4200 9.7800"
+            size="0.12" contype="0" conaffinity="0" rgba="0.26 0.28 0.32 1"/>
+
+      <geom name="interstage_ring" type="cylinder" pos="0 0 13.0000" size="2.0250 1.05"
+            contype="0" conaffinity="0" rgba="0.15 0.17 0.21 1"/>
+      <geom name="fuselage_stripe" type="cylinder" pos="0 0 7.4000" size="2.0150 0.45"
+            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
+      <geom name="orientation_bar" type="box" pos="2.0300 0 4.5000" size="0.04 0.22 2.2"
+            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
+
+      <geom name="gridfin_1" type="box" pos="1.8028 1.8028 11.9000"
+            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+      <geom name="gridfin_2" type="box" pos="-1.8028 1.8028 11.9000"
+            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+      <geom name="gridfin_3" type="box" pos="-1.8028 -1.8028 11.9000"
+            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+      <geom name="gridfin_4" type="box" pos="1.8028 -1.8028 11.9000"
+            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+
+      <geom name="engine_skirt" type="cylinder" pos="0 0 -12.5500" size="1.8400 0.55"
+            contype="0" conaffinity="0" rgba="0.20 0.22 0.25 1"/>
+      <geom name="engine_nozzle" type="cylinder" pos="0 0 -13.5500" size="0.68 0.72"
+            contype="0" conaffinity="0" rgba="0.12 0.13 0.15 1"/>
+      <geom name="rocket_plume" type="capsule" fromto="0 0 -14.3000 0 0 -18.8000"
+            size="0.62" contype="0" conaffinity="0" rgba="1.0 0.55 0.10 0.0"/>
+
+      <site name="rocket_com" pos="0 0 0" size="0.15" rgba="1 1 0 0"/>
+      <site name="rocket_pin_center" pos="0 0 10.000000" size="0.15" rgba="1 0.5 0 0"/>
+      <site name="rocket_engine_site" pos="0 0 -12.000000" size="0.15" rgba="1 0.2 0 0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="top_motor" joint="top_root_drive" gear="1"
+           ctrllimited="true" ctrlrange="-6000.000 6000.000"/>
+    <motor name="bot_motor" joint="bot_root_drive" gear="1"
+           ctrllimited="true" ctrlrange="-6000.000 6000.000"/>
+  </actuator>
+</mujoco>

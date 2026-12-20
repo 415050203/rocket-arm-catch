@@ -1,0 +1,44 @@
+[project]
+name = "rocket-catch"
+version = "0.2.0"
+description = "3D 6-DOF Reusable-Rocket Flexible Catch-Arm Dynamics, Validation & Control Framework"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "mujoco>=3.2.0",
+    "matplotlib>=3.8.0",
+    "imageio>=2.34.0",
+]
+
+[project.scripts]
+rocket-catch = "rocket_catch.controllers.run:main"
+rocket-catch-train = "rocket_catch.tasks.mujoco_rl.ppo.train:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["rocket_catch*"]
+
+[project.optional-dependencies]
+rl = [
+    "torch>=2.3.0",
+]
+dev = [
+    "ruff>=0.8.0",
+    "pytest>=8.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

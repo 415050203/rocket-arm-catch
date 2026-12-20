@@ -1,0 +1,4 @@
+﻿method,n,order,prestress_and_stretched_geometry_gain_pct,centrifugal_load_stiffness_pct,net_symmetric_tangent_gain_pct,cancellation_fraction_pct,meaning
+QEM,11,1,0.39393677467465027,-0.33104163166550477,0.0628951430091455,84.03420369649668,"energy projected on the same existing zero-speed mode; stiffness contributions, not frequency changes"
+QEM,11,2,0.05479867040330738,-0.008580821852827552,0.046217848550479834,15.658813963321371,"energy projected on the same existing zero-speed mode; stiffness contributions, not frequency changes"
+QEM,11,3,0.019426901180482348,-0.0011257172611896567,0.01830118391929269,5.794631118629629,"energy projected on the same existing zero-speed mode; stiffness contributions, not frequency changes"

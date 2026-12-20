@@ -1,0 +1,99 @@
+"""Unified CLI benchmark runner: ``python -m benchmarks --suite <name>``."""
+
+from __future__ import annotations
+
+import argparse
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run one or more verification, control-comparison, or Week-4 envelope suites."""
+    parser = argparse.ArgumentParser(description="Rocket-Catch Benchmark Harness")
+    parser.add_argument(
+        "--suite",
+        choices=[
+            "qem",
+            "fsm",
+            "steel_align",
+            "contact",
+            "rigid_vs_flex",
+            "impedance",
+            "eval_ctrl",
+            "sweep",
+            "monte_carlo",
+            "all",
+            "all_post_train",
+        ],
+        default="steel_align",
+        help="Benchmark suite to execute ('all' = Week 1-2 physics; 'all_post_train' = Week 3-4 control & envelope).",
+    )
+    parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="PPO checkpoint path.")
+    parser.add_argument("--n-trials", type=int, default=500, help="Trials per controller for 'monte_carlo'.")
+    parser.add_argument("--workers", type=int, default=16, help="Parallel worker processes.")
+    parser.add_argument("--quick", action="store_true", help="Fast smoke mode for 'sweep'.")
+    parser.add_argument("--no-gif", action="store_true", help="Skip 3D GIF rendering in 'eval_ctrl'.")
+    args = parser.parse_args(argv)
+
+    if args.suite == "all":
+        suites = ["qem", "fsm", "steel_align", "contact", "rigid_vs_flex"]
+    elif args.suite == "all_post_train":
+        suites = ["impedance", "eval_ctrl", "sweep", "monte_carlo"]
+    else:
+        suites = [args.suite]
+
+    for s in suites:
+        print(f"\n================ Running benchmark suite: {s} ================")
+        if s == "qem":
+            from benchmarks.qem_verify import main as run_qem
+
+            run_qem()
+        elif s == "fsm":
+            from benchmarks.fsm_calibrate import main as run_fsm
+
+            run_fsm()
+        elif s == "steel_align":
+            from benchmarks.steel_beam_align import main as run_align
+
+            run_align()
+        elif s == "contact":
+            from benchmarks.contact_validate import main as run_contact
+
+            run_contact()
+        elif s == "rigid_vs_flex":
+            from benchmarks.rigid_vs_flex import main as run_rvf
+
+            run_rvf()
+        elif s == "impedance":
+            from benchmarks.impedance_tuning import main as run_imp
+
+            run_imp(["--workers", str(args.workers)])
+        elif s == "eval_ctrl":
+            from benchmarks.eval_controllers import main as run_eval
+
+            eval_args = ["--checkpoint", args.checkpoint]
+            if args.no_gif:
+                eval_args.append("--no-gif")
+            run_eval(eval_args)
+        elif s == "sweep":
+            from benchmarks.single_factor_sweep import main as run_sweep
+
+            sweep_args = ["--checkpoint", args.checkpoint, "--workers", str(args.workers)]
+            if args.quick:
+                sweep_args.append("--quick")
+            run_sweep(sweep_args)
+        elif s == "monte_carlo":
+            from benchmarks.monte_carlo_envelope import main as run_mc
+
+            run_mc(
+                [
+                    "--n-trials",
+                    str(args.n_trials),
+                    "--checkpoint",
+                    args.checkpoint,
+                    "--workers",
+                    str(args.workers),
+                ]
+            )
+
+
+if __name__ == "__main__":
+    main()
