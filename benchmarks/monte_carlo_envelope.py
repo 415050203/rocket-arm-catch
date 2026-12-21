@@ -6,6 +6,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 import csv
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -27,30 +28,48 @@ from rocket_catch.trajectories.arm_close import QuinticCloseTrajectory
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
+_WORKER_STATE: dict[str, Any] = {}
 
-def _run_mc_trial(
-    args: tuple[int, CatchInitialCondition, str, dict[str, float], str | None],
-) -> dict[str, Any]:
-    trial_id, ic, ctrl_name, imp_kw, ckpt_str = args
+
+def _init_mc_worker(imp_kw: dict[str, float], ckpt_str: str | None) -> None:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["NUMEXPR_NUM_THREADS"] = "1"
+    import torch
+
+    torch.set_num_threads(1)
+
     assets = get_system("TRUSS_3D")
     params = assets.params
+    model = assets.load_model()
     traj = QuinticCloseTrajectory.from_degrees(
         open_angle_deg=14.0,
         nominal_close_angle_rad=params.arm.nominal_close_angle_rad,
         corridor_clearance_deg=0.80,
         duration_s=1.10,
     )
-    if ctrl_name == "pd":
-        ctrl = RootPDController(params)
-    elif ctrl_name == "impedance":
-        ctrl = AdmittanceImpedanceController(params, **imp_kw)
-    else:
-        ckpt_p = Path(ckpt_str) if ckpt_str else None
-        ctrl = RLVariableImpedanceController(
-            params, checkpoint_path=ckpt_p if (ckpt_p and ckpt_p.exists()) else None
-        )
+    ckpt_p = Path(ckpt_str) if ckpt_str else None
+    ctrls = {
+        "pd": RootPDController(params),
+        "impedance": AdmittanceImpedanceController(params, **imp_kw),
+        "rl_vic": RLVariableImpedanceController(
+            params, checkpoint_path=ckpt_p if (ckpt_p and ckpt_p.exists()) else None, device="cpu"
+        ),
+    }
+    _WORKER_STATE.clear()
+    _WORKER_STATE.update({"assets": assets, "params": params, "model": model, "traj": traj, "ctrls": ctrls})
 
-    res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=4.0)
+
+def _run_mc_trial(args: tuple[int, CatchInitialCondition, str]) -> dict[str, Any]:
+    trial_id, ic, ctrl_name = args
+    assets = _WORKER_STATE["assets"]
+    params = _WORKER_STATE["params"]
+    model = _WORKER_STATE["model"]
+    traj = _WORKER_STATE["traj"]
+    ctrl = _WORKER_STATE["ctrls"][ctrl_name]
+
+    res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=4.0, model=model)
     m = res["metrics"]
     pf = max(float(m["peak_pin_fn_kN"]), float(m["peak_hull_fn_kN"]))
     pm = float(m["max_combined_moment_kNm"])
@@ -99,11 +118,14 @@ def _summarize_controller(rows: list[dict[str, Any]]) -> dict[str, float]:
 
 def main(argv: list[str] | None = None) -> dict[str, Any]:
     """Run paired N-trial 3D Monte Carlo打靶 across all 3 controllers and plot Report Fig. 6."""
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+
     parser = argparse.ArgumentParser(description="Week 4 Parallel 3D Monte Carlo Envelope Analysis (Fig. 6)")
     parser.add_argument("--n-trials", type=int, default=500, help="Number of paired random 3D trials per controller.")
     parser.add_argument("--dr-scale", type=float, default=1.0, help="Error envelope scale [0.0, 1.0].")
     parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="PPO checkpoint path.")
-    parser.add_argument("--workers", type=int, default=16, help="Parallel worker processes.")
+    parser.add_argument("--workers", type=int, default=8, help="Parallel worker processes.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for paired trials.")
     parser.add_argument("--out-dir", type=str, default="results/week4_error", help="Output directory.")
     args = parser.parse_args(argv)
@@ -118,22 +140,27 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
 
     imp_kw = load_tuned_impedance_kwargs()
     ckpt_exists = Path(args.checkpoint).exists()
+    ckpt_arg = args.checkpoint if ckpt_exists else None
     if not ckpt_exists:
         print(f"[WARN] PPO checkpoint '{args.checkpoint}' not found; evaluating Level-3 VIC at zero-action baseline.")
 
     controllers = ["pd", "impedance", "rl_vic"]
-    tasks = [
-        (tid, ic, c, imp_kw, args.checkpoint if ckpt_exists else None)
-        for c in controllers
-        for tid, ic in enumerate(ics)
-    ]
+    tasks = [(tid, ic, c) for c in controllers for tid, ic in enumerate(ics)]
 
     print(
         f"[Monte Carlo] Running {len(tasks)} paired 3D simulations "
         f"({args.n_trials} trials x 3 controllers, workers={args.workers})..."
     )
-    with ProcessPoolExecutor(max_workers=max(1, args.workers)) as ex:
-        all_rows = list(ex.map(_run_mc_trial, tasks))
+    if args.workers <= 1:
+        _init_mc_worker(imp_kw, ckpt_arg)
+        all_rows = [_run_mc_trial(t) for t in tasks]
+    else:
+        with ProcessPoolExecutor(
+            max_workers=args.workers,
+            initializer=_init_mc_worker,
+            initargs=(imp_kw, ckpt_arg),
+        ) as ex:
+            all_rows = list(ex.map(_run_mc_trial, tasks))
 
     by_ctrl = {c: [r for r in all_rows if r["controller"] == c] for c in controllers}
     summary = {c: _summarize_controller(by_ctrl[c]) for c in controllers}
@@ -147,14 +174,12 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             f"| P95_M={s['p95_max_moment_kNm']:6.1f} kN·m"
         )
 
-    # Save raw CSV
     csv_path = out_dir / "monte_carlo_trials.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
         writer.writeheader()
         writer.writerows(all_rows)
 
-    # Plot Report Core Fig. 6 (2 x 2)
     rl_title = "Level 3: PPO 变阻抗" if ckpt_exists else "Level 3: PPO (未训练基准)"
     titles = {
         "pd": "Level 1: 根部 PD 控制",
@@ -215,7 +240,6 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         ax.grid(True, ls="--", alpha=0.4)
         ax.legend(fontsize=8.2, loc="upper left")
 
-    # Panel (d): Empirical CDF of peak contact forces
     ax = axes[1, 1]
     for c in controllers:
         pf = np.sort([r["peak_force_kN"] for r in by_ctrl[c]])

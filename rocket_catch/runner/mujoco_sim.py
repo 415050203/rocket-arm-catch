@@ -191,11 +191,12 @@ def run_catch_episode(
     duration_s: float = 4.0,
     render_3d_every: int = 0,
     render_size: tuple[int, int] = (480, 380),
+    model: mujoco.MjModel | None = None,
 ) -> dict[str, object]:
     """Execute one full 3D 6-DOF catch episode using ``assets``, ``controller``, and ``trajectory``."""
     params = assets.params
     ic = ic or CatchInitialCondition()
-    model = assets.load_model()
+    model = model if model is not None else assets.load_model()
     data = mujoco.MjData(model)
 
     kz_list, bz_list = compute_trapezoidal_fsm_params(

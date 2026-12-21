@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="PPO checkpoint path.")
     parser.add_argument("--n-trials", type=int, default=500, help="Trials per controller for 'monte_carlo'.")
-    parser.add_argument("--workers", type=int, default=16, help="Parallel worker processes.")
+    parser.add_argument("--workers", type=int, default=8, help="Parallel worker processes.")
     parser.add_argument("--quick", action="store_true", help="Fast smoke mode for 'sweep'.")
     parser.add_argument("--no-gif", action="store_true", help="Skip 3D GIF rendering in 'eval_ctrl'.")
     args = parser.parse_args(argv)

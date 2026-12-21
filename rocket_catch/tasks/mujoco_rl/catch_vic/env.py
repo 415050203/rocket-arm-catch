@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import multiprocessing as mp
 from multiprocessing.connection import Connection
+import os
 from typing import Any
 
 import mujoco
@@ -29,6 +30,7 @@ from rocket_catch.tasks.mujoco_rl.catch_vic.mdp import (
     check_termination,
     compute_observation,
     compute_step_reward,
+    compute_terminal_reward,
     decode_vic_action,
     evaluate_catch_success,
 )
@@ -154,6 +156,7 @@ class CatchVICEnv:
         self._t_now: float = 0.0
         self._step_idx: int = 0
         self._prev_action = np.zeros(ACT_DIM, dtype=np.float32)
+        self._filt_action = np.zeros(ACT_DIM, dtype=np.float32)
         self._ep_return: float = 0.0
         self._ep_peak_pin_fn: float = 0.0
         self._ep_peak_hull_fn: float = 0.0
@@ -240,6 +243,9 @@ class CatchVICEnv:
         self._t_now = 0.0
         self._step_idx = 0
         self._prev_action[:] = 0.0
+        self._filt_action[:] = 0.0
+        k_d0, b_d0, bias0 = decode_vic_action(self._filt_action, self.cfg.action_map)
+        self.controller.set_impedance(k_d0, b_d0, bias0)
         self._ep_return = 0.0
         self._ep_peak_pin_fn = 0.0
         self._ep_peak_hull_fn = 0.0
@@ -252,7 +258,7 @@ class CatchVICEnv:
             target=target_dict,
             params=self.params,
             t_now=0.0,
-            episode_duration_s=self.cfg.episode_duration_s,
+            episode_duration_s=self.cfg.obs_time_scale_s,
             engine_cutoff=False,
             fz_total_kN=float(cw["top_fz"] + cw["bot_fz"]),
         )
@@ -261,7 +267,9 @@ class CatchVICEnv:
     def step(self, action: np.ndarray) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
         """Advance environment by one 50 Hz RL control step (10 x 0.002 s physics substeps)."""
         a_clip = np.clip(np.asarray(action, dtype=np.float32), -1.0, 1.0)
-        k_d, b_d, bias = decode_vic_action(a_clip, self.cfg.action_map)
+        alpha = float(np.clip(self.cfg.action_map.action_lpf_alpha, 0.05, 1.0))
+        self._filt_action = (1.0 - alpha) * self._filt_action + alpha * a_clip
+        k_d, b_d, bias = decode_vic_action(self._filt_action, self.cfg.action_map)
         self.controller.set_impedance(k_d, b_d, bias)
 
         dt = self.params.contact.sim_dt
@@ -312,10 +320,13 @@ class CatchVICEnv:
             flex_qd_norm=flex_qd_norm,
             fz_total_kN=fz_total,
             tau_cmd=last_tau,
-            action=a_clip,
+            action=self._filt_action,
             prev_action=self._prev_action,
             params=self.params,
             weights=self.cfg.rewards,
+            engine_cutoff=self.thrust_model.cutoff_time is not None,
+            arm_q=next_state["arm_q"],
+            fn_pin_pair=next_state["contact_fn_pin"],
         )
 
         terminated, truncated, reason = check_termination(
@@ -339,14 +350,15 @@ class CatchVICEnv:
                 ep_peak_moment_kNm=self._ep_peak_moment,
                 params=self.params,
             )
-            if terminated:
-                reward -= self.cfg.rewards.failure_terminal_penalty
-            elif safe:
-                reward += self.cfg.rewards.success_terminal_bonus
-            elif caught:
-                reward += 0.35 * self.cfg.rewards.success_terminal_bonus
-            else:
-                reward -= 0.50 * self.cfg.rewards.failure_terminal_penalty
+            reward += compute_terminal_reward(
+                terminated_fail=terminated,
+                caught=caught,
+                safe=safe,
+                ep_peak_force_kN=ep_peak_force,
+                ep_peak_moment_kNm=self._ep_peak_moment,
+                params=self.params,
+                weights=self.cfg.rewards,
+            )
 
         # Guard against any numerical divergence
         if not math.isfinite(reward):
@@ -355,7 +367,7 @@ class CatchVICEnv:
             reason = "numerical_nan"
 
         self._ep_return += reward
-        self._prev_action = a_clip.copy()
+        self._prev_action = self._filt_action.copy()
 
         next_target = self.trajectory.sample(self._t_now)
         obs = compute_observation(
@@ -363,7 +375,7 @@ class CatchVICEnv:
             target=next_target,
             params=self.params,
             t_now=self._t_now,
-            episode_duration_s=self.cfg.episode_duration_s,
+            episode_duration_s=self.cfg.obs_time_scale_s,
             engine_cutoff=self.thrust_model.cutoff_time is not None,
             fz_total_kN=fz_total,
         )
@@ -441,6 +453,8 @@ def _worker_loop(
     seed: int,
 ) -> None:
     """Top-level spawn-safe worker loop for parallel MuJoCo rollouts on Windows/Linux."""
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
     parent_remote.close()
     env = CatchVICEnv(cfg=cfg, seed=seed)
     try:

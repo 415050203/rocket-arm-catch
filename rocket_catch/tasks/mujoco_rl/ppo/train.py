@@ -1,4 +1,4 @@
-"""CLI entry point for PPO Variable-Impedance Control training."""
+"""CLI entry point for stabilized PPO Variable-Impedance Control training."""
 
 from __future__ import annotations
 
@@ -9,14 +9,17 @@ from rocket_catch.tasks.mujoco_rl.ppo.trainer import PPOTrainer
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Launch self-contained PyTorch PPO training for 3D 6-DOF rocket capture."""
+    """Launch stabilized PyTorch PPO training for 3D 6-DOF rocket capture."""
     parser = argparse.ArgumentParser(
         description="Train Level-3 PPO Variable-Impedance Controller for 3D 6-DOF Rocket Catch"
     )
     parser.add_argument("--num-envs", type=int, default=16, help="Number of parallel MuJoCo workers.")
-    parser.add_argument("--rollout-steps", type=int, default=200, help="Control steps per env per update (200 = 4.0 s).")
-    parser.add_argument("--total-steps", type=int, default=320_000, help="Total environment control steps.")
-    parser.add_argument("--lr", type=float, default=3.0e-4, help="Initial Adam learning rate.")
+    parser.add_argument("--rollout-steps", type=int, default=150, help="Control steps per env per update (150 = 3.0 s).")
+    parser.add_argument("--total-steps", type=int, default=360_000, help="Total environment control steps.")
+    parser.add_argument("--actor-lr", type=float, default=3.0e-4, help="Initial Actor Adam learning rate.")
+    parser.add_argument("--critic-lr", type=float, default=5.0e-4, help="Initial Critic Adam learning rate.")
+    parser.add_argument("--ent-coef", type=float, default=0.0, help="Entropy regularization coefficient.")
+    parser.add_argument("--target-kl", type=float, default=0.025, help="KL early-stopping threshold.")
     parser.add_argument("--dr-scale", type=float, default=1.0, help="Domain randomization scale [0.0, 1.0].")
     parser.add_argument("--curriculum-frac", type=float, default=0.25, help="Fraction of updates for DR warmup.")
     parser.add_argument("--eval-every", type=int, default=10, help="Evaluate on 9-case suite every N updates.")
@@ -53,7 +56,10 @@ def main(argv: list[str] | None = None) -> None:
             num_envs=args.num_envs,
             rollout_steps=args.rollout_steps,
             total_timesteps=args.total_steps,
-            learning_rate=args.lr,
+            actor_lr=args.actor_lr,
+            critic_lr=args.critic_lr,
+            ent_coef=args.ent_coef,
+            target_kl=args.target_kl,
             eval_every_updates=args.eval_every,
             save_every_updates=args.save_every,
             seed=args.seed,

@@ -1,11 +1,12 @@
-"""Self-contained PyTorch PPO trainer with GAE, curriculum DR, evaluation suite & plots."""
+"""Stabilized PyTorch PPO trainer with return normalization, separate optimizers & KL early-stop."""
 
 from __future__ import annotations
 
 import csv
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 import math
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -17,6 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from rocket_catch.controllers.impedance import AdmittanceImpedanceController
 from rocket_catch.controllers.pd import RootPDController
@@ -24,7 +26,7 @@ from rocket_catch.runner.mujoco_sim import CatchInitialCondition, run_catch_epis
 from rocket_catch.tasks.mujoco_rl.catch_vic.cfg import CatchVICEnvCfg, PPOCfg
 from rocket_catch.tasks.mujoco_rl.catch_vic.env import CatchVICEnv, make_vec_env
 from rocket_catch.tasks.mujoco_rl.catch_vic.mdp import ACT_DIM, OBS_DIM
-from rocket_catch.tasks.mujoco_rl.ppo.network import ActorCritic, RunningMeanStd
+from rocket_catch.tasks.mujoco_rl.ppo.network import ActorCritic, ReturnScaler, RunningMeanStd
 from rocket_catch.trajectories.arm_close import QuinticCloseTrajectory
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
@@ -55,7 +57,8 @@ def evaluate_policy_suite(
     cases: list[tuple[str, CatchInitialCondition]] | None = None,
 ) -> dict[str, Any]:
     """Deterministically evaluate the current PPO policy on the fixed 9-case 3D suite."""
-    eval_env = CatchVICEnv(cfg=env_cfg, seed=999)
+    eval_cfg = replace(env_cfg, episode_duration_s=env_cfg.eval_episode_duration_s)
+    eval_env = CatchVICEnv(cfg=eval_cfg, seed=999)
     suite = cases or build_validation_suite()
     model.eval()
 
@@ -108,7 +111,8 @@ def _evaluate_classical_baseline(
     cases: list[tuple[str, CatchInitialCondition]],
 ) -> dict[str, float]:
     """Quickly benchmark Level 1 PD or Level 2 Impedance on the identical 9-case suite."""
-    eval_env = CatchVICEnv(cfg=env_cfg, seed=999)
+    eval_cfg = replace(env_cfg, episode_duration_s=env_cfg.eval_episode_duration_s)
+    eval_env = CatchVICEnv(cfg=eval_cfg, seed=999)
     assets = eval_env.assets
     params = assets.params
     traj = QuinticCloseTrajectory.from_degrees(
@@ -122,7 +126,7 @@ def _evaluate_classical_baseline(
     caught, safe = 0, 0
     peaks = []
     for _, ic in cases:
-        res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=env_cfg.episode_duration_s)
+        res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=env_cfg.eval_episode_duration_s)
         m = res["metrics"]
         pf = max(float(m["peak_pin_fn_kN"]), float(m["peak_hull_fn_kN"]))
         pm = float(m["max_combined_moment_kNm"])
@@ -154,8 +158,8 @@ def _plot_training_curves(history: list[dict[str, float]], out_path: Path) -> No
     train_ret = [h["train_mean_return"] for h in history]
     train_safe = [h["train_safe_rate"] * 100.0 for h in history]
     train_force = [h["train_mean_peak_force_kN"] for h in history]
-    pg_loss = [h["pg_loss"] for h in history]
     vf_loss = [h["vf_loss"] for h in history]
+    ent = [h["entropy"] for h in history]
 
     eval_pts = [h for h in history if not math.isnan(h.get("eval_safe_rate", float("nan")))]
     eval_steps = [h["global_step"] / 1000.0 for h in eval_pts]
@@ -199,13 +203,16 @@ def _plot_training_curves(history: list[dict[str, float]], out_path: Path) -> No
     ax.legend(fontsize=9)
 
     ax = axes[1, 1]
-    ax.plot(steps, pg_loss, color="#0284c7", lw=1.5, label="Policy Loss")
-    ax.plot(steps, vf_loss, color="#d97706", lw=1.5, label="Value Loss")
+    ax.plot(steps, vf_loss, color="#d97706", lw=1.6, label="Value Loss (归一化)")
     ax.set_xlabel("环境控制步数 (k steps)")
-    ax.set_ylabel("Loss")
-    ax.set_title("(d) PPO 策略与价值网络损失")
+    ax.set_ylabel("Value Loss", color="#d97706")
+    ax.set_title("(d) 归一化价值损失与策略熵收敛")
     ax.grid(True, ls="--", alpha=0.4)
-    ax.legend(fontsize=9)
+    ax2 = ax.twinx()
+    ax2.plot(steps, ent, "--", color="#0284c7", lw=1.6, label="Policy Entropy")
+    ax2.set_ylabel("Entropy", color="#0284c7")
+    lines = ax.get_lines() + ax2.get_lines()
+    ax.legend(lines, [l.get_label() for l in lines], loc="upper right", fontsize=8.5)
 
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -214,7 +221,15 @@ def _plot_training_curves(history: list[dict[str, float]], out_path: Path) -> No
 
 
 class PPOTrainer:
-    """Clean, self-contained PyTorch PPO trainer for 3D Variable-Impedance Control."""
+    """Stabilized self-contained PyTorch PPO trainer for 3D Variable-Impedance Control.
+
+    Key stability upgrades over naive PPO:
+        1. Tanh-squashed Gaussian policy with exact change-of-variables log-prob.
+        2. Running discounted-return scaling (:class:`ReturnScaler`) keeping ``vf_loss`` O(0.1).
+        3. Separate Actor & Critic Adam optimizers with independent gradient-norm clipping.
+        4. Smooth-L1 critic loss (no mismatched ``vf_clip_eps`` on raw returns).
+        5. Minibatch KL early stopping (``approx_kl > 1.5 * target_kl``) to prevent collapse.
+    """
 
     def __init__(
         self,
@@ -226,11 +241,15 @@ class PPOTrainer:
         self.ppo_cfg = ppo_cfg or PPOCfg()
         self.curriculum_warmup_frac = float(np.clip(curriculum_warmup_frac, 0.0, 0.8))
 
+        os.environ.setdefault("OMP_NUM_THREADS", "1")
+        os.environ.setdefault("MKL_NUM_THREADS", "1")
         self.device = _resolve_device(self.ppo_cfg.device)
+        if self.device.type == "cpu":
+            torch.set_num_threads(min(4, os.cpu_count() or 1))
+
         self.save_dir = Path(self.ppo_cfg.save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
 
-        # Deterministic seeding
         np.random.seed(self.ppo_cfg.seed)
         torch.manual_seed(self.ppo_cfg.seed)
         if torch.cuda.is_available():
@@ -241,21 +260,30 @@ class PPOTrainer:
             act_dim=ACT_DIM,
             hidden_dims=self.ppo_cfg.hidden_dims,
             init_log_std=self.ppo_cfg.init_log_std,
+            use_tanh_action=True,
         ).to(self.device)
-        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.ppo_cfg.learning_rate, eps=1e-5)
+        self.actor_optimizer = torch.optim.Adam(
+            self.model.actor_parameters(), lr=self.ppo_cfg.actor_lr, eps=1e-5
+        )
+        self.critic_optimizer = torch.optim.Adam(
+            self.model.critic_parameters(), lr=self.ppo_cfg.critic_lr, eps=1e-5
+        )
         self.obs_rms = RunningMeanStd(OBS_DIM)
+        self.ret_scaler = ReturnScaler(num_envs=self.ppo_cfg.num_envs, gamma=self.ppo_cfg.gamma)
 
         self.global_step = 0
-        self.start_update = 1
         self.best_score: tuple[float, float, float, float] = (-1.0, -1.0, -1e9, -1e9)
         self.history: list[dict[str, float]] = []
 
     def save_checkpoint(self, path: Path, eval_metrics: dict[str, Any] | None = None) -> Path:
-        """Save policy weights, observation normalizer, and full configuration."""
+        """Save policy weights, normalizers, and full configuration."""
         payload = {
             "actor_critic": self.model.state_dict(),
-            "optimizer": self.optimizer.state_dict(),
+            "actor_optimizer": self.actor_optimizer.state_dict(),
+            "critic_optimizer": self.critic_optimizer.state_dict(),
             "obs_rms": self.obs_rms.state_dict(),
+            "ret_rms": self.ret_scaler.state_dict(),
+            "use_tanh_action": bool(self.model.use_tanh_action),
             "env_cfg": asdict(self.env_cfg),
             "ppo_cfg": asdict(self.ppo_cfg),
             "global_step": int(self.global_step),
@@ -266,18 +294,22 @@ class PPOTrainer:
         return path
 
     def load_checkpoint(self, path: str | Path) -> dict[str, Any]:
-        """Resume model, optimizer, and observation normalizer from a saved checkpoint."""
+        """Resume model, optimizers, and normalizers from a saved checkpoint."""
         ckpt = torch.load(Path(path), map_location=self.device, weights_only=False)
         self.model.load_state_dict(ckpt["actor_critic"])
-        if "optimizer" in ckpt:
-            self.optimizer.load_state_dict(ckpt["optimizer"])
+        if "actor_optimizer" in ckpt:
+            self.actor_optimizer.load_state_dict(ckpt["actor_optimizer"])
+        if "critic_optimizer" in ckpt:
+            self.critic_optimizer.load_state_dict(ckpt["critic_optimizer"])
         if "obs_rms" in ckpt:
             self.obs_rms.load_state_dict(ckpt["obs_rms"])
+        if "ret_rms" in ckpt:
+            self.ret_scaler.load_state_dict(ckpt["ret_rms"])
         self.global_step = int(ckpt.get("global_step", 0))
         return ckpt
 
     def train(self, resume_path: str | Path | None = None, run_baseline_check: bool = True) -> Path:
-        """Execute full PPO training loop and return path to ``best_policy.pt``."""
+        """Execute full stabilized PPO training loop and return path to ``best_policy.pt``."""
         if resume_path is not None:
             self.load_checkpoint(resume_path)
             print(f"[PPO] Resumed from {resume_path} at global_step={self.global_step}")
@@ -290,7 +322,8 @@ class PPOTrainer:
         eval_cases = build_validation_suite()
         print(
             f"[PPO] Device={self.device} | num_envs={cfg.num_envs} | rollout_steps={cfg.rollout_steps} "
-            f"| batch={batch_size} | updates={num_updates} | target_steps={num_updates * batch_size:,}"
+            f"| batch={batch_size} | updates={num_updates} | target_steps={num_updates * batch_size:,} "
+            f"| tanh_action=True | ret_norm={cfg.normalize_returns} | target_kl={cfg.target_kl}"
         )
 
         baselines: dict[str, dict[str, float]] = {}
@@ -311,9 +344,8 @@ class PPOTrainer:
         plot_path = self.save_dir / "fig_ppo_training_curves.png"
 
         try:
-            # Initial DR curriculum scale
             init_dr = (
-                self.env_cfg.dr_scale * 0.5
+                self.env_cfg.dr_scale * 0.6
                 if (self.curriculum_warmup_frac > 0.0 and num_updates >= 4 and self.env_cfg.dr_scale > 0.0)
                 else self.env_cfg.dr_scale
             )
@@ -321,7 +353,6 @@ class PPOTrainer:
             raw_obs = vec_env.reset()
             self.obs_rms.update(raw_obs)
 
-            # Rollout storage buffers
             obs_buf = torch.zeros((cfg.rollout_steps, cfg.num_envs, OBS_DIM), dtype=torch.float32, device=self.device)
             act_buf = torch.zeros((cfg.rollout_steps, cfg.num_envs, ACT_DIM), dtype=torch.float32, device=self.device)
             logp_buf = torch.zeros((cfg.rollout_steps, cfg.num_envs), dtype=torch.float32, device=self.device)
@@ -338,15 +369,19 @@ class PPOTrainer:
             recent_ep_peak: list[float] = []
 
             for update in range(1, num_updates + 1):
-                # 1. Curriculum DR ramp + Linear LR annealing
+                # 1. Smooth LR annealing + gentle curriculum DR ramp
                 frac = (update - 1) / max(num_updates - 1, 1)
-                lr_now = cfg.learning_rate + frac * (cfg.lr_end - cfg.learning_rate)
-                for pg in self.optimizer.param_groups:
-                    pg["lr"] = lr_now
+                lr_scale = 1.0 - frac * (1.0 - cfg.lr_end_ratio)
+                actor_lr_now = cfg.actor_lr * lr_scale
+                critic_lr_now = cfg.critic_lr * lr_scale
+                for pg in self.actor_optimizer.param_groups:
+                    pg["lr"] = actor_lr_now
+                for pg in self.critic_optimizer.param_groups:
+                    pg["lr"] = critic_lr_now
 
                 if self.curriculum_warmup_frac > 0.0 and num_updates >= 4 and self.env_cfg.dr_scale > 0.0:
                     dr_frac = min(1.0, (update - 1) / max(self.curriculum_warmup_frac * num_updates, 1.0))
-                    dr_now = self.env_cfg.dr_scale * (0.5 + 0.5 * dr_frac)
+                    dr_now = self.env_cfg.dr_scale * (0.6 + 0.4 * dr_frac)
                     vec_env.set_dr_scale(dr_now)
                 else:
                     dr_now = self.env_cfg.dr_scale
@@ -373,7 +408,13 @@ class PPOTrainer:
                     next_raw_obs, rewards, terms, truncs, infos = vec_env.step(act_t.cpu().numpy())
                     self.obs_rms.update(next_raw_obs)
 
-                    rew_buf[step] = torch.as_tensor(rewards, dtype=torch.float32, device=self.device)
+                    dones_np = np.logical_or(terms, truncs)
+                    if cfg.normalize_returns:
+                        scaled_rewards = self.ret_scaler.scale(rewards, dones_np)
+                    else:
+                        scaled_rewards = rewards
+
+                    rew_buf[step] = torch.as_tensor(scaled_rewards, dtype=torch.float32, device=self.device)
                     term_buf[step] = torch.as_tensor(terms.astype(np.float32), device=self.device)
                     trunc_buf[step] = torch.as_tensor(truncs.astype(np.float32), device=self.device)
                     trunc_val_buf[step].zero_()
@@ -415,39 +456,39 @@ class PPOTrainer:
                         done_t = torch.clamp(term_buf[t] + trunc_buf[t], 0.0, 1.0)
                         next_nonterminal = 1.0 - done_t
                         raw_next_val = last_val if t == cfg.rollout_steps - 1 else val_buf[t + 1]
-                        # For time-limit truncation, bootstrap with V(final_observation);
-                        # for failure termination, next_value = 0.
                         bootstrap_val = raw_next_val * next_nonterminal + trunc_val_buf[t] * trunc_buf[t] * (1.0 - term_buf[t])
                         delta = rew_buf[t] + cfg.gamma * bootstrap_val - val_buf[t]
                         last_gae = delta + cfg.gamma * cfg.gae_lambda * next_nonterminal * last_gae
                         advantages[t] = last_gae
                     returns_t = advantages + val_buf
 
-                # 4. PPO clipped minibatch updates
+                # 4. Separate Actor & Critic PPO updates with KL early-stopping
                 self.model.train()
                 b_obs = obs_buf.reshape(-1, OBS_DIM)
                 b_act = act_buf.reshape(-1, ACT_DIM)
                 b_logp = logp_buf.reshape(-1)
                 b_adv = advantages.reshape(-1)
                 b_ret = returns_t.reshape(-1)
-                b_val = val_buf.reshape(-1)
 
                 b_inds = np.arange(batch_size)
                 pg_losses, vf_losses, ent_losses, approx_kls = [], [], [], []
+                stop_early = False
 
                 for _ in range(cfg.update_epochs):
                     np.random.shuffle(b_inds)
+                    epoch_kls = []
                     for start in range(0, batch_size, minibatch_size):
                         mb_inds = b_inds[start : start + minibatch_size]
                         _, new_logp, entropy, new_val = self.model.get_action_and_value(
                             b_obs[mb_inds], b_act[mb_inds]
                         )
-                        log_ratio = new_logp - b_logp[mb_inds]
+                        log_ratio = torch.clamp(new_logp - b_logp[mb_inds], -20.0, 20.0)
                         ratio = torch.exp(log_ratio)
 
                         with torch.no_grad():
                             approx_kl = ((ratio - 1.0) - log_ratio).mean().item()
                             approx_kls.append(approx_kl)
+                            epoch_kls.append(approx_kl)
 
                         mb_adv = b_adv[mb_inds]
                         mb_adv = (mb_adv - mb_adv.mean()) / (mb_adv.std() + 1e-8)
@@ -455,25 +496,29 @@ class PPOTrainer:
                         pg_loss1 = -mb_adv * ratio
                         pg_loss2 = -mb_adv * torch.clamp(ratio, 1.0 - cfg.clip_eps, 1.0 + cfg.clip_eps)
                         pg_loss = torch.max(pg_loss1, pg_loss2).mean()
-
-                        v_clipped = b_val[mb_inds] + torch.clamp(
-                            new_val - b_val[mb_inds], -cfg.vf_clip_eps, cfg.vf_clip_eps
-                        )
-                        v_loss_unclipped = (new_val - b_ret[mb_inds]) ** 2
-                        v_loss_clipped = (v_clipped - b_ret[mb_inds]) ** 2
-                        vf_loss = 0.5 * torch.max(v_loss_unclipped, v_loss_clipped).mean()
-
                         ent_loss = entropy.mean()
-                        loss = pg_loss - cfg.ent_coef * ent_loss + cfg.vf_coef * vf_loss
+                        actor_loss = pg_loss - cfg.ent_coef * ent_loss
 
-                        self.optimizer.zero_grad(set_to_none=True)
-                        loss.backward()
-                        nn.utils.clip_grad_norm_(self.model.parameters(), cfg.max_grad_norm)
-                        self.optimizer.step()
+                        # Smooth-L1 critic loss on normalized returns: immune to outlier gradient bombs
+                        vf_loss = F.smooth_l1_loss(new_val, b_ret[mb_inds], beta=1.0)
+
+                        self.actor_optimizer.zero_grad(set_to_none=True)
+                        actor_loss.backward()
+                        nn.utils.clip_grad_norm_(self.model.actor_parameters(), cfg.max_grad_norm)
+                        self.actor_optimizer.step()
+
+                        self.critic_optimizer.zero_grad(set_to_none=True)
+                        (cfg.vf_coef * vf_loss).backward()
+                        nn.utils.clip_grad_norm_(self.model.critic_parameters(), cfg.max_grad_norm)
+                        self.critic_optimizer.step()
 
                         pg_losses.append(float(pg_loss.item()))
                         vf_losses.append(float(vf_loss.item()))
                         ent_losses.append(float(ent_loss.item()))
+
+                    if cfg.target_kl > 0.0 and epoch_kls and (float(np.mean(epoch_kls)) > 1.5 * cfg.target_kl):
+                        stop_early = True
+                        break
 
                 # 5. Logging, periodic deterministic validation & checkpointing
                 elapsed = max(time.perf_counter() - t_start, 1e-6)
@@ -483,7 +528,7 @@ class PPOTrainer:
                     "update": float(update),
                     "global_step": float(self.global_step),
                     "sps": float(sps),
-                    "lr": float(lr_now),
+                    "lr": float(actor_lr_now),
                     "dr_scale": float(dr_now),
                     "train_mean_return": float(np.mean(recent_ep_returns)) if recent_ep_returns else 0.0,
                     "train_catch_rate": float(np.mean(recent_ep_caught)) if recent_ep_caught else 0.0,
@@ -526,14 +571,17 @@ class PPOTrainer:
                         f"| Eval catch={eval_metrics['eval_catch_rate']*100:5.1f}% "
                         f"safe={eval_metrics['eval_safe_rate']*100:5.1f}% "
                         f"peak={eval_metrics['eval_mean_peak_force_kN']:5.1f} kN "
-                        f"ret={eval_metrics['eval_mean_return']:6.1f}"
+                        f"ret={eval_metrics['eval_mean_return']:6.1f} "
+                        f"| vf={row['vf_loss']:.3f} ent={row['entropy']:.2f}"
                         + ("  <-- BEST" if is_best else "")
                     )
                 else:
+                    kl_tag = " [KL-stop]" if stop_early else ""
                     print(
                         f"[Upd {update:3d}/{num_updates} | step {self.global_step:7d} | {sps:6.0f} sps | DR={dr_now:.2f}] "
                         f"Train ret={row['train_mean_return']:6.1f} safe={row['train_safe_rate']*100:4.0f}% "
-                        f"peak={row['train_mean_peak_force_kN']:5.1f} kN | pg={row['pg_loss']:.4f} vf={row['vf_loss']:.3f} kl={row['approx_kl']:.4f}"
+                        f"peak={row['train_mean_peak_force_kN']:5.1f} kN "
+                        f"| vf={row['vf_loss']:.3f} ent={row['entropy']:.2f} kl={row['approx_kl']:.4f}{kl_tag}"
                     )
 
                 self.history.append(row)
@@ -542,7 +590,6 @@ class PPOTrainer:
                     self._write_csv(csv_path)
                     _plot_training_curves(self.history, plot_path)
 
-            # Always ensure best_policy.pt exists & write summary json
             if not best_path.exists():
                 self.save_checkpoint(best_path)
             self._write_csv(csv_path)

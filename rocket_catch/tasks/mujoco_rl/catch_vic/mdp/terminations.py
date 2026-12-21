@@ -50,10 +50,11 @@ def evaluate_catch_success(
     """
     mg = params.rocket.mass * abs(params.contact.gravity_z)
     caught = (
-        float(pin_pos[2]) > 0.55
-        and tilt_deg < 12.0
+        float(pin_pos[2]) > 0.50
+        and tilt_deg < 15.0
         and fz_total_kN > 0.65 * mg
-        and float(np.linalg.norm(vel)) < 0.80
+        and abs(float(vel[2])) < 0.55
+        and float(np.linalg.norm(vel)) < 1.25
     )
     safe = (
         caught

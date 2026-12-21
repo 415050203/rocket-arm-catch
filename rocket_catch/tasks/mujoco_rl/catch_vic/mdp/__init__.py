@@ -8,7 +8,10 @@ from rocket_catch.tasks.mujoco_rl.catch_vic.mdp.observations import (
     compute_observation,
     decode_vic_action,
 )
-from rocket_catch.tasks.mujoco_rl.catch_vic.mdp.rewards import compute_step_reward
+from rocket_catch.tasks.mujoco_rl.catch_vic.mdp.rewards import (
+    compute_step_reward,
+    compute_terminal_reward,
+)
 from rocket_catch.tasks.mujoco_rl.catch_vic.mdp.terminations import (
     check_termination,
     evaluate_catch_success,
@@ -20,6 +23,7 @@ __all__ = [
     "check_termination",
     "compute_observation",
     "compute_step_reward",
+    "compute_terminal_reward",
     "decode_vic_action",
     "evaluate_catch_success",
 ]

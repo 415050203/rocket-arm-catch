@@ -63,6 +63,7 @@ class RLVariableImpedanceController(ControllerBase):
         )
         self._tick = 0
         self._last_action = np.zeros(ACT_DIM, dtype=np.float32)
+        self._filt_action = np.zeros(ACT_DIM, dtype=np.float32)
 
     def _load_checkpoint(self, path: Path) -> None:
         if not path.exists():
@@ -71,19 +72,28 @@ class RLVariableImpedanceController(ControllerBase):
 
         env_dict = ckpt.get("env_cfg", {})
         if "action_map" in env_dict:
-            self.action_map = ActionMappingCfg(**env_dict["action_map"])
+            valid_fields = set(ActionMappingCfg.__dataclass_fields__.keys())
+            filtered_am = {k: v for k, v in env_dict["action_map"].items() if k in valid_fields}
+            # Backward compatibility with v1 checkpoints that had no action_lpf_alpha
+            if "action_lpf_alpha" not in env_dict["action_map"]:
+                filtered_am["action_lpf_alpha"] = 1.0
+            self.action_map = ActionMappingCfg(**filtered_am)
         self.ctrl_substeps = int(env_dict.get("ctrl_substeps", self.ctrl_substeps))
-        self.episode_duration_s = float(env_dict.get("episode_duration_s", self.episode_duration_s))
+        self.episode_duration_s = float(
+            env_dict.get("obs_time_scale_s", env_dict.get("episode_duration_s", self.episode_duration_s))
+        )
 
         ppo_dict = ckpt.get("ppo_cfg", {})
         hidden_dims = tuple(ppo_dict.get("hidden_dims", (256, 256)))
-        init_log_std = float(ppo_dict.get("init_log_std", -0.70))
+        init_log_std = float(ppo_dict.get("init_log_std", -1.25))
+        use_tanh = bool(ckpt.get("use_tanh_action", False))
 
         self.model = ActorCritic(
             obs_dim=OBS_DIM,
             act_dim=ACT_DIM,
             hidden_dims=hidden_dims,
             init_log_std=init_log_std,
+            use_tanh_action=use_tanh,
         ).to(self.device)
         self.model.load_state_dict(ckpt["actor_critic"])
         self.model.eval()
@@ -96,7 +106,8 @@ class RLVariableImpedanceController(ControllerBase):
         self.inner.reset()
         self._tick = 0
         self._last_action[:] = 0.0
-        k_d, b_d, bias = decode_vic_action(self._last_action, self.action_map)
+        self._filt_action[:] = 0.0
+        k_d, b_d, bias = decode_vic_action(self._filt_action, self.action_map)
         self.inner.set_impedance(k_d, b_d, bias)
         self.target = {}
 
@@ -120,7 +131,9 @@ class RLVariableImpedanceController(ControllerBase):
             else:
                 self._last_action[:] = 0.0
 
-            k_d, b_d, bias = decode_vic_action(self._last_action, self.action_map)
+            alpha = float(np.clip(self.action_map.action_lpf_alpha, 0.05, 1.0))
+            self._filt_action = (1.0 - alpha) * self._filt_action + alpha * self._last_action
+            k_d, b_d, bias = decode_vic_action(self._filt_action, self.action_map)
             self.inner.set_impedance(k_d, b_d, bias)
 
         tau = self.inner.update(target, state)

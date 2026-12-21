@@ -20,7 +20,7 @@
 
 ## 二、环境安装
 
-推荐使用 Python 3.10+（已验证 Python 3.12 + MuJoCo 3.8 + PyTorch 2.x）：
+推荐使用 Python 3.10+（已验证 Python 3.12 + **MuJoCo 3.8.1** + PyTorch 2.x；`pyproject.toml` 已锁定 `mujoco==3.8.1` 以确保与标定基线严格一致）：
 
 ```powershell
 # 1. 可编辑安装核心包 rocket_catch
@@ -62,12 +62,13 @@ python -m benchmarks --suite impedance       # Level 2 阻抗参数 (K_d, B_d, K
 ### 3. 启动 PPO 变阻抗训练与训后全套评估
 
 ```powershell
-# 第一步：启动多进程并行 PPO 训练（默认 16 并行环境、320,000 步，自动保存 best_policy.pt 与训练曲线）
-python -m rocket_catch.tasks.mujoco_rl.ppo --num-envs 16 --total-steps 320000 --save-dir results/week3_rl
-# （也支持使用已注册命令：rocket-catch-train --num-envs 16 --total-steps 320000）
+# 第一步：启动多进程并行 PPO 训练（默认 16 并行环境、150 updates / 360,000 步，自动保存 best_policy.pt 与训练曲线）
+python -m rocket_catch.tasks.mujoco_rl.ppo --num-envs 16 --total-steps 360000 --save-dir results/week3_rl
+# （也支持使用已注册命令：rocket-catch-train --num-envs 16 --total-steps 360000）
 
 # 第二步：训练完成后，一键生成三级控制对比图、3D 并排对比动图、单因素扫描图与 500 次蒙特卡洛包络图
-python -m benchmarks --suite all_post_train --checkpoint results/week3_rl/best_policy.pt --n-trials 500 --workers 16
+# （内部已自动设置单线程数学库与每进程模型/权重缓存，默认 --workers 8 稳定无崩溃）
+python -m benchmarks --suite all_post_train --checkpoint results/week3_rl/best_policy.pt --n-trials 500 --workers 8
 ```
 
 ---

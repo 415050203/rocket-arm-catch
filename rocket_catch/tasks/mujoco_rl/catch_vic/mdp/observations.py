@@ -89,14 +89,19 @@ def decode_vic_action(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Decode normalized action ``a in [-1, 1]^6`` into ``(K_d[2], B_d[2], delta_q_bias[2])``.
 
-    Log-linear interpolation on ``(K_d, B_d)`` ensures ``action = 0`` maps smoothly to
-    the geometric midpoint (``K_d ≈ 6708 kN·m/rad, B_d ≈ 3098 kN·m·s/rad, bias = 0``),
-    starting RL right on top of a safe Level 2 compliant baseline.
+    * ``a[0:2]`` -> per-arm virtual stiffness ``K_d`` (log-linear, ``a=0`` -> geometric midpoint)
+    * ``a[2:4]`` -> per-arm virtual damping ``B_d`` (log-linear, ``a=0`` -> geometric midpoint)
+    * ``a[4]``   -> common-mode lateral corridor shift ``q_shift`` (both arms slew together
+      to track rocket lateral drift without widening the catch gap)
+    * ``a[5]``   -> differential-mode grasp gap adjustment ``q_gap`` (tightly bounded to
+      prevent accidental pin slip-off)
     """
     a = np.clip(np.asarray(action, dtype=float), -1.0, 1.0)
     u_k = 0.5 * (a[0:2] + 1.0)
     u_b = 0.5 * (a[2:4] + 1.0)
     k_d = np.exp(math.log(cfg.k_d_min) + u_k * (math.log(cfg.k_d_max) - math.log(cfg.k_d_min)))
     b_d = np.exp(math.log(cfg.b_d_min) + u_b * (math.log(cfg.b_d_max) - math.log(cfg.b_d_min)))
-    bias = a[4:6] * cfg.bias_max_rad
+    q_shift = float(a[4]) * cfg.shift_max_rad
+    q_gap = float(a[5]) * cfg.gap_max_rad
+    bias = np.array([q_shift + q_gap, q_shift - q_gap], dtype=float)
     return k_d, b_d, bias

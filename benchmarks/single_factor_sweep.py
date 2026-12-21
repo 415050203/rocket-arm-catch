@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,39 @@ from rocket_catch.trajectories.arm_close import QuinticCloseTrajectory
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
+
+# Per-worker cached objects to avoid repeated MuJoCo XML & PyTorch checkpoint reloads
+_WORKER_STATE: dict[str, Any] = {}
+
+
+def _init_sweep_worker(imp_kw: dict[str, float], ckpt_str: str | None) -> None:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["NUMEXPR_NUM_THREADS"] = "1"
+    import torch
+
+    torch.set_num_threads(1)
+
+    assets = get_system("TRUSS_3D")
+    params = assets.params
+    model = assets.load_model()
+    traj = QuinticCloseTrajectory.from_degrees(
+        open_angle_deg=14.0,
+        nominal_close_angle_rad=params.arm.nominal_close_angle_rad,
+        corridor_clearance_deg=0.80,
+        duration_s=1.10,
+    )
+    ckpt_p = Path(ckpt_str) if ckpt_str else None
+    ctrls = {
+        "pd": RootPDController(params),
+        "impedance": AdmittanceImpedanceController(params, **imp_kw),
+        "rl_vic": RLVariableImpedanceController(
+            params, checkpoint_path=ckpt_p if (ckpt_p and ckpt_p.exists()) else None, device="cpu"
+        ),
+    }
+    _WORKER_STATE.clear()
+    _WORKER_STATE.update({"assets": assets, "params": params, "model": model, "traj": traj, "ctrls": ctrls})
 
 
 def _make_single_factor_ic(axis_name: str, val: float) -> CatchInitialCondition:
@@ -52,30 +86,16 @@ def _make_single_factor_ic(axis_name: str, val: float) -> CatchInitialCondition:
     )
 
 
-def _eval_axis_point(
-    args: tuple[str, float, str, dict[str, float], str | None],
-) -> dict[str, Any]:
-    axis_name, val, ctrl_name, imp_kw, ckpt_str = args
-    assets = get_system("TRUSS_3D")
-    params = assets.params
-    traj = QuinticCloseTrajectory.from_degrees(
-        open_angle_deg=14.0,
-        nominal_close_angle_rad=params.arm.nominal_close_angle_rad,
-        corridor_clearance_deg=0.80,
-        duration_s=1.10,
-    )
-    if ctrl_name == "pd":
-        ctrl = RootPDController(params)
-    elif ctrl_name == "impedance":
-        ctrl = AdmittanceImpedanceController(params, **imp_kw)
-    else:
-        ckpt_p = Path(ckpt_str) if ckpt_str else None
-        ctrl = RLVariableImpedanceController(
-            params, checkpoint_path=ckpt_p if (ckpt_p and ckpt_p.exists()) else None
-        )
+def _eval_axis_point(args: tuple[str, float, str]) -> dict[str, Any]:
+    axis_name, val, ctrl_name = args
+    assets = _WORKER_STATE["assets"]
+    params = _WORKER_STATE["params"]
+    model = _WORKER_STATE["model"]
+    traj = _WORKER_STATE["traj"]
+    ctrl = _WORKER_STATE["ctrls"][ctrl_name]
 
     ic = _make_single_factor_ic(axis_name, val)
-    res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=4.0)
+    res = run_catch_episode(assets, ctrl, traj, ic=ic, duration_s=4.0, model=model)
     m = res["metrics"]
     pf = max(float(m["peak_pin_fn_kN"]), float(m["peak_hull_fn_kN"]))
     pm = float(m["max_combined_moment_kNm"])
@@ -97,9 +117,12 @@ def _eval_axis_point(
 
 def main(argv: list[str] | None = None) -> dict[str, Any]:
     """Run Week 4 single-factor 3D error sensitivity sweep and plot Report Core Fig. 5."""
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+
     parser = argparse.ArgumentParser(description="Week 4 Single-Factor 3D Error Sweep (Fig. 5)")
     parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="PPO checkpoint path.")
-    parser.add_argument("--workers", type=int, default=12, help="Parallel worker processes.")
+    parser.add_argument("--workers", type=int, default=8, help="Parallel worker processes.")
     parser.add_argument("--out-dir", type=str, default="results/week4_error", help="Output directory.")
     parser.add_argument("--quick", action="store_true", help="Use 5 points per axis instead of 9 (fast smoke mode).")
     args = parser.parse_args(argv)
@@ -108,6 +131,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     imp_kw = load_tuned_impedance_kwargs()
     ckpt_exists = Path(args.checkpoint).exists()
+    ckpt_arg = args.checkpoint if ckpt_exists else None
     n_pts = 5 if args.quick else 9
 
     axes_spec = [
@@ -119,17 +143,27 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     ]
     controllers = ["pd", "impedance", "rl_vic"]
     tasks = [
-        (axis_name, float(val), ctrl_name, imp_kw, args.checkpoint if ckpt_exists else None)
+        (axis_name, float(val), ctrl_name)
         for axis_name, _, grid in axes_spec
         for val in grid
         for ctrl_name in controllers
     ]
 
-    print(f"[Single-Factor Sweep] Running {len(tasks)} 3D simulations ({n_pts} pts x 5 axes x 3 controllers)...")
-    with ProcessPoolExecutor(max_workers=max(1, args.workers)) as ex:
-        rows = list(ex.map(_eval_axis_point, tasks))
+    print(
+        f"[Single-Factor Sweep] Running {len(tasks)} 3D simulations "
+        f"({n_pts} pts x 5 axes x 3 controllers, workers={args.workers})..."
+    )
+    if args.workers <= 1:
+        _init_sweep_worker(imp_kw, ckpt_arg)
+        rows = [_eval_axis_point(t) for t in tasks]
+    else:
+        with ProcessPoolExecutor(
+            max_workers=args.workers,
+            initializer=_init_sweep_worker,
+            initargs=(imp_kw, ckpt_arg),
+        ) as ex:
+            rows = list(ex.map(_eval_axis_point, tasks))
 
-    # Plot Report Core Fig. 5 (2 x 3)
     rl_lbl = "Level 3: PPO 变阻抗" if ckpt_exists else "Level 3: PPO (未训练基准)"
     styles = {
         "pd": ("Level 1: 根部 PD", "#dc2626", "o--"),
@@ -155,7 +189,6 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             ys = [r["peak_force_kN"] for r in sub]
             lbl, col, fmt = styles[c]
             ax.plot(xs, ys, fmt, color=col, lw=1.9, ms=5.0, label=lbl)
-            # Highlight mechanical failures with black X
             for r in sub:
                 if not r["caught"]:
                     ax.plot(r["value"], r["peak_force_kN"], "kx", ms=8.5, mew=2.0)
@@ -169,7 +202,6 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         if idx == 0:
             ax.legend(fontsize=8.2, loc="upper center")
 
-    # Panel (f): Safe-catch ratio summary across the 5 axes
     ax = axes[1, 2]
     x_pos = np.arange(len(axis_labels_short))
     w = 0.25
@@ -188,12 +220,12 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     fig.savefig(fig_path, dpi=160)
     plt.close(fig)
 
-    # Console summary
     for c in controllers:
         sub = [r for r in rows if r["controller"] == c]
         safe_pct = 100.0 * sum(1 for r in sub if r["safe"]) / len(sub)
         mean_f = float(np.mean([r["peak_force_kN"] for r in sub]))
-        print(f"[Sweep {c:9s}] safe(<=600kN)={safe_pct:5.1f}% | mean_peak={mean_f:5.1f} kN")
+        max_f = float(np.max([r["peak_force_kN"] for r in sub]))
+        print(f"[Sweep {c:9s}] safe(<=600kN)={safe_pct:5.1f}% | mean_peak={mean_f:5.1f} kN | max_peak={max_f:5.1f} kN")
 
     payload = {
         "checkpoint": args.checkpoint,
