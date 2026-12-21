@@ -1,0 +1,77 @@
+{
+  "checkpoint": "results/week3_rl/best_policy.pt",
+  "rl_trained": true,
+  "showcase_metrics": {
+    "pd": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 0.794,
+      "peak_pin_fn_kN": 622.932174371986,
+      "peak_hull_fn_kN": 458.2029075083218,
+      "peak_total_fz_kN": 632.7843927631263,
+      "steady_fz_kN": 292.9164344858896,
+      "max_tip_horiz_def_cm": 6.9260865424847,
+      "max_tip_vert_def_cm": 18.68540109246796,
+      "max_combined_moment_kNm": 6215.429781510682,
+      "max_tilt_deg": 3.861149698092932,
+      "final_tilt_deg": 3.3589250682614225,
+      "final_pin_z_m": 0.9330185393230135,
+      "catch_success": true
+    },
+    "impedance": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 0.794,
+      "peak_pin_fn_kN": 589.579260381852,
+      "peak_hull_fn_kN": 406.64337755330024,
+      "peak_total_fz_kN": 671.646720457032,
+      "steady_fz_kN": 293.22174436102966,
+      "max_tip_horiz_def_cm": 12.619581791071566,
+      "max_tip_vert_def_cm": 18.324585786558494,
+      "max_combined_moment_kNm": 6128.659419999112,
+      "max_tilt_deg": 3.825719118064697,
+      "final_tilt_deg": 3.147253405229626,
+      "final_pin_z_m": 0.9322655597052361,
+      "catch_success": true
+    },
+    "rl_vic": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 0.794,
+      "peak_pin_fn_kN": 591.9842541375539,
+      "peak_hull_fn_kN": 429.54051634635636,
+      "peak_total_fz_kN": 672.4586821540142,
+      "steady_fz_kN": 293.1668774095125,
+      "max_tip_horiz_def_cm": 12.025604188850114,
+      "max_tip_vert_def_cm": 18.38244959908103,
+      "max_combined_moment_kNm": 6139.175242738084,
+      "max_tilt_deg": 3.8257692836679396,
+      "final_tilt_deg": 3.149252228388321,
+      "final_pin_z_m": 0.9325082135035192,
+      "catch_success": true
+    }
+  },
+  "nine_case_summary": {
+    "pd": {
+      "catch_rate": 1.0,
+      "safe_rate": 0.6666666666666666,
+      "mean_peak_force_kN": 573.3358075254708,
+      "max_peak_force_kN": 753.0799909549381,
+      "mean_max_moment_kNm": 5945.398524149394
+    },
+    "impedance": {
+      "catch_rate": 1.0,
+      "safe_rate": 0.7777777777777778,
+      "mean_peak_force_kN": 550.3180103841843,
+      "max_peak_force_kN": 679.6797125196504,
+      "mean_max_moment_kNm": 5993.849431668946
+    },
+    "rl_vic": {
+      "catch_rate": 1.0,
+      "safe_rate": 0.7777777777777778,
+      "mean_peak_force_kN": 552.0206528026915,
+      "max_peak_force_kN": 672.2649950717919,
+      "mean_max_moment_kNm": 6012.316881869669
+    }
+  }
+}
