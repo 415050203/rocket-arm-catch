@@ -1,0 +1,25 @@
+{
+  "best_checkpoint": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week3_rl\\best_policy.pt",
+  "latest_checkpoint": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week3_rl\\latest_policy.pt",
+  "total_steps": 360000,
+  "baselines": {
+    "pd": {
+      "catch_rate": 1.0,
+      "safe_rate": 0.6666666666666666,
+      "mean_peak_force_kN": 573.3358075254708,
+      "max_peak_force_kN": 753.0799909549381
+    },
+    "impedance": {
+      "catch_rate": 1.0,
+      "safe_rate": 0.7777777777777778,
+      "mean_peak_force_kN": 553.0126820804147,
+      "max_peak_force_kN": 678.5678476509385
+    }
+  },
+  "best_eval_score": {
+    "safe_rate": 0.7777777777777778,
+    "catch_rate": 1.0,
+    "mean_peak_force_kN": 527.3348688879647,
+    "mean_return": -7.20835004744982
+  }
+}

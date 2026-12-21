@@ -11,12 +11,12 @@
     "flex_damp_gain": 0.0,
     "catch_rate": 1.0,
     "safe_rate": 0.6666666666666666,
-    "mean_peak_force_kN": 594.3890297311414,
-    "max_peak_force_kN": 620.8467313073434,
-    "mean_peak_pin_kN": 584.4550136758053,
-    "mean_peak_hull_kN": 523.099039827261,
-    "mean_tip_horiz_cm": 13.193096015423366,
-    "mean_max_moment_kNm": 6067.190862381999
+    "mean_peak_force_kN": 594.3891553354847,
+    "max_peak_force_kN": 620.8467313073453,
+    "mean_peak_pin_kN": 584.4551392801483,
+    "mean_peak_hull_kN": 523.096325988933,
+    "mean_tip_horiz_cm": 13.193087695611142,
+    "mean_max_moment_kNm": 6067.192946503237
   },
   "grid_results": [
     {
@@ -25,12 +25,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 596.5124856925431,
-      "max_peak_force_kN": 631.5230623002495,
-      "mean_peak_pin_kN": 583.3285176153922,
-      "mean_peak_hull_kN": 525.8396398960143,
-      "mean_tip_horiz_cm": 15.6793418663565,
-      "mean_max_moment_kNm": 6240.657273794779
+      "mean_peak_force_kN": 596.5133680291543,
+      "max_peak_force_kN": 631.5230623002518,
+      "mean_peak_pin_kN": 583.3293999520033,
+      "mean_peak_hull_kN": 525.8396398960214,
+      "mean_tip_horiz_cm": 15.679336253654755,
+      "mean_max_moment_kNm": 6240.660618863979
     },
     {
       "k_d": 3500.0,
@@ -38,12 +38,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 599.8631423427368,
-      "max_peak_force_kN": 636.4536929402736,
-      "mean_peak_pin_kN": 584.7489566223272,
-      "mean_peak_hull_kN": 528.7250262793965,
-      "mean_tip_horiz_cm": 13.70940588902608,
-      "mean_max_moment_kNm": 6135.15704265784
+      "mean_peak_force_kN": 599.8594678766552,
+      "max_peak_force_kN": 636.4536929402748,
+      "mean_peak_pin_kN": 584.7452821562453,
+      "mean_peak_hull_kN": 528.7250262793928,
+      "mean_tip_horiz_cm": 13.709412019881015,
+      "mean_max_moment_kNm": 6135.154575165269
     },
     {
       "k_d": 3500.0,
@@ -51,12 +51,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 597.706392806781,
+      "mean_peak_force_kN": 597.7060832763786,
       "max_peak_force_kN": 624.8350328462743,
-      "mean_peak_pin_kN": 586.1195390754638,
-      "mean_peak_hull_kN": 526.0984006560227,
-      "mean_tip_horiz_cm": 12.164081809870815,
-      "mean_max_moment_kNm": 6066.096209033928
+      "mean_peak_pin_kN": 586.1192295450614,
+      "mean_peak_hull_kN": 526.1029984358507,
+      "mean_tip_horiz_cm": 12.164083106374337,
+      "mean_max_moment_kNm": 6066.094756902593
     },
     {
       "k_d": 3500.0,
@@ -64,12 +64,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.0535271916569,
-      "max_peak_force_kN": 629.6901660020386,
-      "mean_peak_pin_kN": 587.7274008234166,
-      "mean_peak_hull_kN": 528.8722723822756,
-      "mean_tip_horiz_cm": 11.052281353117161,
-      "mean_max_moment_kNm": 6057.863892344616
+      "mean_peak_force_kN": 601.0529033855197,
+      "max_peak_force_kN": 629.6901660020369,
+      "mean_peak_pin_kN": 587.7267770172798,
+      "mean_peak_hull_kN": 528.876920723228,
+      "mean_tip_horiz_cm": 11.052293057533896,
+      "mean_max_moment_kNm": 6057.86094407397
     },
     {
       "k_d": 5500.0,
@@ -77,12 +77,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 596.7149803341273,
-      "max_peak_force_kN": 631.8917570430425,
-      "mean_peak_pin_kN": 583.3790048270519,
-      "mean_peak_hull_kN": 526.0320371662752,
-      "mean_tip_horiz_cm": 15.544638978756614,
-      "mean_max_moment_kNm": 6204.094461238205
+      "mean_peak_force_kN": 596.7133668652532,
+      "max_peak_force_kN": 631.8917570430448,
+      "mean_peak_pin_kN": 583.3773913581769,
+      "mean_peak_hull_kN": 526.0316490177934,
+      "mean_tip_horiz_cm": 15.54462019673768,
+      "mean_max_moment_kNm": 6204.096249757339
     },
     {
       "k_d": 5500.0,
@@ -90,12 +90,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 600.0313694084194,
-      "max_peak_force_kN": 636.7492385351325,
-      "mean_peak_pin_kN": 584.7952303694261,
-      "mean_peak_hull_kN": 528.8826008950305,
-      "mean_tip_horiz_cm": 13.634701413846258,
-      "mean_max_moment_kNm": 6107.7767265447155
+      "mean_peak_force_kN": 600.032296635194,
+      "max_peak_force_kN": 636.7492385351329,
+      "mean_peak_pin_kN": 584.7961575962005,
+      "mean_peak_hull_kN": 528.8790794522282,
+      "mean_tip_horiz_cm": 13.634692418021226,
+      "mean_max_moment_kNm": 6107.775323329843
     },
     {
       "k_d": 5500.0,
@@ -103,12 +103,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 597.8541781528276,
-      "max_peak_force_kN": 625.0565524715727,
-      "mean_peak_pin_kN": 586.1820509513321,
-      "mean_peak_hull_kN": 526.2231314783035,
-      "mean_tip_horiz_cm": 12.124879900965055,
-      "mean_max_moment_kNm": 6064.724365763043
+      "mean_peak_force_kN": 597.8490025850429,
+      "max_peak_force_kN": 625.0565524715691,
+      "mean_peak_pin_kN": 586.1768753835485,
+      "mean_peak_hull_kN": 526.2246518559208,
+      "mean_tip_horiz_cm": 12.124882749742588,
+      "mean_max_moment_kNm": 6064.723705964555
     },
     {
       "k_d": 5500.0,
@@ -116,12 +116,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.1743080904918,
-      "max_peak_force_kN": 629.860479002485,
-      "mean_peak_pin_kN": 587.7863290342517,
-      "mean_peak_hull_kN": 528.9569041780763,
-      "mean_tip_horiz_cm": 11.029144303045271,
-      "mean_max_moment_kNm": 6056.974276524222
+      "mean_peak_force_kN": 601.176544265892,
+      "max_peak_force_kN": 629.8604790024822,
+      "mean_peak_pin_kN": 587.7885652096525,
+      "mean_peak_hull_kN": 528.9569041780813,
+      "mean_tip_horiz_cm": 11.02915042871353,
+      "mean_max_moment_kNm": 6056.974776673797
     },
     {
       "k_d": 7500.0,
@@ -129,12 +129,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 596.9146301194174,
-      "max_peak_force_kN": 632.2555822604363,
-      "mean_peak_pin_kN": 583.4286601808541,
-      "mean_peak_hull_kN": 526.2248500070762,
-      "mean_tip_horiz_cm": 15.41613321944123,
-      "mean_max_moment_kNm": 6167.35512425538
+      "mean_peak_force_kN": 596.914772359979,
+      "max_peak_force_kN": 632.2555822604372,
+      "mean_peak_pin_kN": 583.4288024214156,
+      "mean_peak_hull_kN": 526.2270062823503,
+      "mean_tip_horiz_cm": 15.416143641149398,
+      "mean_max_moment_kNm": 6167.353400120782
     },
     {
       "k_d": 7500.0,
@@ -142,12 +142,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 600.2046844359326,
+      "mean_peak_force_kN": 600.2016027565011,
       "max_peak_force_kN": 637.0410246559679,
-      "mean_peak_pin_kN": 584.8481459355157,
-      "mean_peak_hull_kN": 529.0464912240435,
-      "mean_tip_horiz_cm": 13.56317081861564,
-      "mean_max_moment_kNm": 6089.250556044688
+      "mean_peak_pin_kN": 584.8450642560842,
+      "mean_peak_hull_kN": 529.033046876379,
+      "mean_tip_horiz_cm": 13.563180774093071,
+      "mean_max_moment_kNm": 6089.242605774832
     },
     {
       "k_d": 7500.0,
@@ -155,12 +155,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 598.0608219070676,
-      "max_peak_force_kN": 625.2755046285758,
-      "mean_peak_pin_kN": 586.3043909312885,
-      "mean_peak_hull_kN": 526.3123222918312,
-      "mean_tip_horiz_cm": 12.086183469339753,
-      "mean_max_moment_kNm": 6063.239782203759
+      "mean_peak_force_kN": 598.0590651954063,
+      "max_peak_force_kN": 625.275504628576,
+      "mean_peak_pin_kN": 586.3026342196272,
+      "mean_peak_hull_kN": 526.3123222918321,
+      "mean_tip_horiz_cm": 12.086191624257467,
+      "mean_max_moment_kNm": 6063.238030434189
     },
     {
       "k_d": 7500.0,
@@ -168,12 +168,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.2965949564999,
-      "max_peak_force_kN": 630.0289774068597,
-      "mean_peak_pin_kN": 587.8473932165452,
-      "mean_peak_hull_kN": 529.0455625008273,
-      "mean_tip_horiz_cm": 11.007039624588556,
-      "mean_max_moment_kNm": 6056.1138881723355
+      "mean_peak_force_kN": 601.2993217339406,
+      "max_peak_force_kN": 630.0289774068617,
+      "mean_peak_pin_kN": 587.8501199939851,
+      "mean_peak_hull_kN": 529.0561982444291,
+      "mean_tip_horiz_cm": 11.007041200503261,
+      "mean_max_moment_kNm": 6056.112891683733
     },
     {
       "k_d": 10000.0,
@@ -181,12 +181,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 597.1642852458184,
-      "max_peak_force_kN": 632.7036002264172,
-      "mean_peak_pin_kN": 583.4936179310824,
-      "mean_peak_hull_kN": 526.469027962416,
-      "mean_tip_horiz_cm": 15.263450051982597,
-      "mean_max_moment_kNm": 6139.011541872693
+      "mean_peak_force_kN": 597.1619408772256,
+      "max_peak_force_kN": 632.7036002264142,
+      "mean_peak_pin_kN": 583.4912735624896,
+      "mean_peak_hull_kN": 526.4601573107751,
+      "mean_tip_horiz_cm": 15.263444140662378,
+      "mean_max_moment_kNm": 6139.010108191019
     },
     {
       "k_d": 10000.0,
@@ -194,12 +194,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 600.4193101515544,
-      "max_peak_force_kN": 637.4005359136714,
-      "mean_peak_pin_kN": 584.9144304110293,
-      "mean_peak_hull_kN": 529.2432344622415,
-      "mean_tip_horiz_cm": 13.477391426903749,
-      "mean_max_moment_kNm": 6068.405867358778
+      "mean_peak_force_kN": 600.4195854342724,
+      "max_peak_force_kN": 637.4005359136726,
+      "mean_peak_pin_kN": 584.9147056937471,
+      "mean_peak_hull_kN": 529.2336784602362,
+      "mean_tip_horiz_cm": 13.477397570484584,
+      "mean_max_moment_kNm": 6068.404207296141
     },
     {
       "k_d": 10000.0,
@@ -207,12 +207,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 598.2392841028632,
+      "mean_peak_force_kN": 598.2373830633461,
       "max_peak_force_kN": 625.5456268970887,
-      "mean_peak_pin_kN": 586.3788211454627,
-      "mean_peak_hull_kN": 526.4701344665004,
-      "mean_tip_horiz_cm": 12.039373956534824,
-      "mean_max_moment_kNm": 6061.637678984679
+      "mean_peak_pin_kN": 586.3769201059455,
+      "mean_peak_hull_kN": 526.4701344664987,
+      "mean_tip_horiz_cm": 12.039391736329547,
+      "mean_max_moment_kNm": 6061.633087680537
     },
     {
       "k_d": 10000.0,
@@ -220,12 +220,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.4476580030446,
-      "max_peak_force_kN": 630.2365488060365,
-      "mean_peak_pin_kN": 587.9234178116691,
-      "mean_peak_hull_kN": 529.1566167048003,
-      "mean_tip_horiz_cm": 10.979488902397199,
-      "mean_max_moment_kNm": 6055.064245466169
+      "mean_peak_force_kN": 601.4507146714783,
+      "max_peak_force_kN": 630.2365488060375,
+      "mean_peak_pin_kN": 587.9264744801029,
+      "mean_peak_hull_kN": 529.150933693954,
+      "mean_tip_horiz_cm": 10.979510870318753,
+      "mean_max_moment_kNm": 6055.068875618549
     },
     {
       "k_d": 14000.0,
@@ -233,12 +233,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 597.5605255646548,
-      "max_peak_force_kN": 633.4050489339913,
-      "mean_peak_pin_kN": 583.6006987706133,
-      "mean_peak_hull_kN": 526.8393102314707,
-      "mean_tip_horiz_cm": 15.037922311112254,
-      "mean_max_moment_kNm": 6078.467039518241
+      "mean_peak_force_kN": 597.557092004946,
+      "max_peak_force_kN": 633.4050489339877,
+      "mean_peak_pin_kN": 583.5972652109053,
+      "mean_peak_hull_kN": 526.841970143112,
+      "mean_tip_horiz_cm": 15.037929657864112,
+      "mean_max_moment_kNm": 6078.463877405753
     },
     {
       "k_d": 14000.0,
@@ -246,12 +246,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 595.3166702192985,
-      "max_peak_force_kN": 621.6341011602801,
-      "mean_peak_pin_kN": 584.9227141679843,
-      "mean_peak_hull_kN": 524.0886798945826,
-      "mean_tip_horiz_cm": 13.29918770277535,
-      "mean_max_moment_kNm": 6068.653867604088
+      "mean_peak_force_kN": 595.315763744724,
+      "max_peak_force_kN": 621.6341011602544,
+      "mean_peak_pin_kN": 584.9218076934222,
+      "mean_peak_hull_kN": 524.0886798945745,
+      "mean_tip_horiz_cm": 13.29918423407588,
+      "mean_max_moment_kNm": 6068.654792619782
     },
     {
       "k_d": 14000.0,
@@ -259,12 +259,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 598.5184357974204,
+      "mean_peak_force_kN": 598.5198003996646,
       "max_peak_force_kN": 625.9647666760534,
-      "mean_peak_pin_kN": 586.501841111263,
-      "mean_peak_hull_kN": 526.7049431328868,
-      "mean_tip_horiz_cm": 11.967711343382183,
-      "mean_max_moment_kNm": 6059.2050310794175
+      "mean_peak_pin_kN": 586.5032057135073,
+      "mean_peak_hull_kN": 526.7049431328943,
+      "mean_tip_horiz_cm": 11.967708704059923,
+      "mean_max_moment_kNm": 6059.205203758479
     },
     {
       "k_d": 14000.0,
@@ -272,12 +272,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.6893304955341,
-      "max_peak_force_kN": 630.5610513036848,
-      "mean_peak_pin_kN": 588.0480794739798,
-      "mean_peak_hull_kN": 529.3242865389592,
-      "mean_tip_horiz_cm": 10.936336223504469,
-      "mean_max_moment_kNm": 6053.477907792715
+      "mean_peak_force_kN": 601.6885481120042,
+      "max_peak_force_kN": 630.561051303684,
+      "mean_peak_pin_kN": 588.0472970904503,
+      "mean_peak_hull_kN": 529.3161188026919,
+      "mean_tip_horiz_cm": 10.93635154340761,
+      "mean_max_moment_kNm": 6053.48271804128
     }
   ],
   "flex_ablation": [
@@ -287,12 +287,12 @@
       "flex_damp_gain": 0.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 594.3890297311414,
-      "max_peak_force_kN": 620.8467313073434,
-      "mean_peak_pin_kN": 584.4550136758053,
-      "mean_peak_hull_kN": 523.099039827261,
-      "mean_tip_horiz_cm": 13.193096015423366,
-      "mean_max_moment_kNm": 6067.190862381999
+      "mean_peak_force_kN": 594.3891553354847,
+      "max_peak_force_kN": 620.8467313073453,
+      "mean_peak_pin_kN": 584.4551392801483,
+      "mean_peak_hull_kN": 523.096325988933,
+      "mean_tip_horiz_cm": 13.193087695611142,
+      "mean_max_moment_kNm": 6067.192946503237
     },
     {
       "k_d": 14000.0,
@@ -300,12 +300,12 @@
       "flex_damp_gain": 800.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 595.1545192467901,
-      "max_peak_force_kN": 621.38327081045,
-      "mean_peak_pin_kN": 585.0533767517176,
-      "mean_peak_hull_kN": 525.5606857688541,
-      "mean_tip_horiz_cm": 13.263051230700247,
-      "mean_max_moment_kNm": 6067.512810596415
+      "mean_peak_force_kN": 595.1510383040977,
+      "max_peak_force_kN": 621.3832708104464,
+      "mean_peak_pin_kN": 585.0498958090251,
+      "mean_peak_hull_kN": 525.551778215281,
+      "mean_tip_horiz_cm": 13.263055015147017,
+      "mean_max_moment_kNm": 6067.514724022124
     },
     {
       "k_d": 14000.0,
@@ -313,12 +313,12 @@
       "flex_damp_gain": 1500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 595.3166702192985,
-      "max_peak_force_kN": 621.6341011602801,
-      "mean_peak_pin_kN": 584.9227141679843,
-      "mean_peak_hull_kN": 524.0886798945826,
-      "mean_tip_horiz_cm": 13.29918770277535,
-      "mean_max_moment_kNm": 6068.653867604088
+      "mean_peak_force_kN": 595.315763744724,
+      "max_peak_force_kN": 621.6341011602544,
+      "mean_peak_pin_kN": 584.9218076934222,
+      "mean_peak_hull_kN": 524.0886798945745,
+      "mean_tip_horiz_cm": 13.29918423407588,
+      "mean_max_moment_kNm": 6068.654792619782
     },
     {
       "k_d": 14000.0,
@@ -326,12 +326,12 @@
       "flex_damp_gain": 2500.0,
       "catch_rate": 1.0,
       "safe_rate": 0.6666666666666666,
-      "mean_peak_force_kN": 601.8164856866765,
-      "max_peak_force_kN": 640.6027101330752,
-      "mean_peak_pin_kN": 585.2897292989464,
-      "mean_peak_hull_kN": 528.2763256020497,
-      "mean_tip_horiz_cm": 13.413838344824441,
-      "mean_max_moment_kNm": 6063.532961097871
+      "mean_peak_force_kN": 601.8159547726598,
+      "max_peak_force_kN": 640.6027101330785,
+      "mean_peak_pin_kN": 585.2891983849293,
+      "mean_peak_hull_kN": 528.2775478796887,
+      "mean_tip_horiz_cm": 13.41385715065539,
+      "mean_max_moment_kNm": 6063.532665344704
     }
   ]
 }

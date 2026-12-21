@@ -1,0 +1,45 @@
+{
+  "n_trials": 500,
+  "dr_scale": 1.0,
+  "seed": 42,
+  "checkpoint": "results/week3_rl/best_policy.pt",
+  "rl_trained": true,
+  "summary": {
+    "pd": {
+      "n_trials": 500,
+      "catch_rate": 0.926,
+      "safe_rate": 0.594,
+      "mean_peak_force_kN": 620.4977871270033,
+      "median_peak_force_kN": 562.5789837287721,
+      "p95_peak_force_kN": 1136.0178932398403,
+      "max_peak_force_kN": 1801.176518726007,
+      "mean_max_moment_kNm": 6085.406371978718,
+      "p95_max_moment_kNm": 9562.294169286555,
+      "mean_final_tilt_deg": 4.24781048335303
+    },
+    "impedance": {
+      "n_trials": 500,
+      "catch_rate": 0.904,
+      "safe_rate": 0.64,
+      "mean_peak_force_kN": 592.8089567013265,
+      "median_peak_force_kN": 555.3359122351403,
+      "p95_peak_force_kN": 969.2194051420562,
+      "max_peak_force_kN": 1637.167033697383,
+      "mean_max_moment_kNm": 6198.110748986824,
+      "p95_max_moment_kNm": 8896.529297714598,
+      "mean_final_tilt_deg": 4.898139848075929
+    },
+    "rl_vic": {
+      "n_trials": 500,
+      "catch_rate": 0.918,
+      "safe_rate": 0.722,
+      "mean_peak_force_kN": 574.0828590602339,
+      "median_peak_force_kN": 539.5034863796534,
+      "p95_peak_force_kN": 930.344306612774,
+      "max_peak_force_kN": 1634.060955518454,
+      "mean_max_moment_kNm": 5893.909555106548,
+      "p95_max_moment_kNm": 8640.610005989693,
+      "mean_final_tilt_deg": 4.665930407862791
+    }
+  }
+}
