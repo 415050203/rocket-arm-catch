@@ -1,0 +1,226 @@
+{
+  "n_trials_per_window": 200,
+  "seed": 42,
+  "arm_ckpt": "results/week3_rl/best_policy.pt",
+  "arm_ckpt_note": "Pre-B12 6-D arm-only checkpoint (cross-asset reference only on B12 geometry).",
+  "joint_ckpt": "results/week5_coupled_rl/best_policy.pt",
+  "trials_csv": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week5_coupled\\coupled_mc_trials.csv",
+  "approach_showcase": {
+    "arm_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 3.5020000000000002,
+      "peak_pin_fn_kN": 170.80512287314045,
+      "peak_hull_fn_kN": 651.0016447643345,
+      "peak_total_fz_kN": 166.54146759365017,
+      "steady_fz_kN": 0.0,
+      "max_tip_horiz_def_cm": 15.559009934057455,
+      "max_tip_vert_def_cm": 7.811996211585997,
+      "max_combined_moment_kNm": 3069.261903500188,
+      "max_tilt_deg": 13.503074216691232,
+      "final_tilt_deg": 12.8778346508893,
+      "final_pin_z_m": -101.83991569052557,
+      "final_vz_m_s": -44.943871327072955,
+      "final_speed_m_s": 45.07834537505569,
+      "catch_success": false
+    },
+    "coupled_joint_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 6.322,
+      "peak_pin_fn_kN": 277.0321430547388,
+      "peak_hull_fn_kN": 12.227045193531785,
+      "peak_total_fz_kN": 515.6857018777024,
+      "steady_fz_kN": 296.89085220486027,
+      "max_tip_horiz_def_cm": 2.7084571943917077,
+      "max_tip_vert_def_cm": 10.35734386099789,
+      "max_combined_moment_kNm": 3329.743265204991,
+      "max_tilt_deg": 7.145169933116041,
+      "final_tilt_deg": 0.14046724470196523,
+      "final_pin_z_m": 0.8776303942765722,
+      "final_vz_m_s": -0.02844195904696891,
+      "final_speed_m_s": 0.03640674434149826,
+      "catch_success": true
+    }
+  },
+  "dual_window_summary": {
+    "terminal": {
+      "arm_pd": {
+        "n_trials": 200,
+        "catch_rate": 0.58,
+        "safe_rate": 0.415,
+        "mean_peak_force_kN": 975.8880933913035,
+        "p95_peak_force_kN": 1331.5144598988509,
+        "p95_moment_kNm": 9913.302796913733
+      },
+      "arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.415,
+        "safe_rate": 0.35,
+        "mean_peak_force_kN": 668.7513916605941,
+        "p95_peak_force_kN": 1124.8552175008715,
+        "p95_moment_kNm": 9136.076641046178
+      },
+      "coupled_imp": {
+        "n_trials": 200,
+        "catch_rate": 0.99,
+        "safe_rate": 0.985,
+        "mean_peak_force_kN": 391.69241249616823,
+        "p95_peak_force_kN": 494.6976300383936,
+        "p95_moment_kNm": 5264.664631261802
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.92,
+        "safe_rate": 0.915,
+        "mean_peak_force_kN": 383.09119011823407,
+        "p95_peak_force_kN": 483.7034755507846,
+        "p95_moment_kNm": 5143.273869813536
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.995,
+        "safe_rate": 0.99,
+        "mean_peak_force_kN": 400.4731061128286,
+        "p95_peak_force_kN": 496.34506886292866,
+        "p95_moment_kNm": 5371.4893232316645
+      }
+    },
+    "approach": {
+      "arm_pd": {
+        "n_trials": 200,
+        "catch_rate": 0.035,
+        "safe_rate": 0.005,
+        "mean_peak_force_kN": 856.5023731833796,
+        "p95_peak_force_kN": 1391.540913252225,
+        "p95_moment_kNm": 8523.12389453945
+      },
+      "arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.02,
+        "safe_rate": 0.005,
+        "mean_peak_force_kN": 887.2669629277678,
+        "p95_peak_force_kN": 1876.7868388942609,
+        "p95_moment_kNm": 10450.249070684633
+      },
+      "coupled_imp": {
+        "n_trials": 200,
+        "catch_rate": 0.945,
+        "safe_rate": 0.945,
+        "mean_peak_force_kN": 294.4726571999623,
+        "p95_peak_force_kN": 366.2283154521659,
+        "p95_moment_kNm": 4062.866578124302
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.95,
+        "safe_rate": 0.95,
+        "mean_peak_force_kN": 286.6040972907864,
+        "p95_peak_force_kN": 330.44527805754325,
+        "p95_moment_kNm": 3798.998443643294
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.94,
+        "safe_rate": 0.94,
+        "mean_peak_force_kN": 299.549831327475,
+        "p95_peak_force_kN": 382.6256899564246,
+        "p95_moment_kNm": 4291.311553802703
+      }
+    }
+  },
+  "paired_significance": {
+    "terminal": {
+      "coupled_joint_ppo_vs_arm_pd": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 57.49999999999999,
+        "mcnemar_a_only": 115,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 4.81482486096809e-35,
+        "mean_force_diff_kN": -575.4149872784748,
+        "wilcoxon_force_p_value": 4.559718700896245e-34,
+        "mean_moment_diff_kNm": -1789.1757643436501,
+        "wilcoxon_moment_p_value": 4.842009738426002e-22
+      },
+      "coupled_joint_ppo_vs_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 64.0,
+        "mcnemar_a_only": 128,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 5.877471754111438e-39,
+        "mean_force_diff_kN": -268.2782855477655,
+        "wilcoxon_force_p_value": 7.4611065625497906e-34,
+        "mean_moment_diff_kNm": -1970.4039704959284,
+        "wilcoxon_moment_p_value": 7.430365894327266e-26
+      },
+      "coupled_joint_ppo_vs_coupled_imp": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 0.5000000000000004,
+        "mcnemar_a_only": 1,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 1.0,
+        "mean_force_diff_kN": 8.780693616660379,
+        "wilcoxon_force_p_value": 0.008309504865996615,
+        "mean_moment_diff_kNm": 113.92603394129877,
+        "wilcoxon_moment_p_value": 0.004418093230862486
+      },
+      "coupled_joint_ppo_vs_coupled_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 7.499999999999996,
+        "mcnemar_a_only": 16,
+        "mcnemar_b_only": 1,
+        "mcnemar_p_value": 0.000274658203125,
+        "mean_force_diff_kN": 17.3819159945944,
+        "wilcoxon_force_p_value": 0.00028207752383893674,
+        "mean_moment_diff_kNm": 236.01462352447115,
+        "wilcoxon_moment_p_value": 3.3976708978342113e-06
+      }
+    },
+    "approach": {
+      "coupled_joint_ppo_vs_arm_pd": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 93.5,
+        "mcnemar_a_only": 187,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 1.0195788231247695e-56,
+        "mean_force_diff_kN": -556.9525418559047,
+        "wilcoxon_force_p_value": 1.5025132576170275e-34,
+        "mean_moment_diff_kNm": -858.8612717481906,
+        "wilcoxon_moment_p_value": 0.0007648005400950764
+      },
+      "coupled_joint_ppo_vs_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 93.5,
+        "mcnemar_a_only": 187,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 1.0195788231247695e-56,
+        "mean_force_diff_kN": -587.7171316002929,
+        "wilcoxon_force_p_value": 1.4361464127613523e-34,
+        "mean_moment_diff_kNm": -1048.9819036338056,
+        "wilcoxon_moment_p_value": 0.046445966521454156
+      },
+      "coupled_joint_ppo_vs_coupled_imp": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": -0.5000000000000004,
+        "mcnemar_a_only": 1,
+        "mcnemar_b_only": 2,
+        "mcnemar_p_value": 1.0,
+        "mean_force_diff_kN": 5.077174127512632,
+        "wilcoxon_force_p_value": 0.04357444616995806,
+        "mean_moment_diff_kNm": 77.74216406052213,
+        "wilcoxon_moment_p_value": 0.0009359588727928084
+      },
+      "coupled_joint_ppo_vs_coupled_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": -1.0000000000000009,
+        "mcnemar_a_only": 0,
+        "mcnemar_b_only": 2,
+        "mcnemar_p_value": 0.5,
+        "mean_force_diff_kN": 12.945734036688608,
+        "wilcoxon_force_p_value": 5.379599673529347e-12,
+        "mean_moment_diff_kNm": 142.36787322265988,
+        "wilcoxon_moment_p_value": 7.37744894852846e-16
+      }
+    }
+  }
+}

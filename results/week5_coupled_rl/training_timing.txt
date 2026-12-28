@@ -1,0 +1,8 @@
+﻿exit_code=0
+started=2026-12-28 21:13:45
+finished=2026-12-28 21:27:01
+elapsed_s=796
+commit=18fc73e11d66686e73c4915afa8db70fd172a46a
+num_envs=16
+rollout_steps=400
+total_steps=409600

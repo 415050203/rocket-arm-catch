@@ -1,0 +1,9 @@
+﻿exit_code=0
+started=2026-12-28 21:27:08
+finished=2026-12-28 21:34:09
+elapsed_s=420.42
+commit=18fc73e11d66686e73c4915afa8db70fd172a46a
+n_trials=200
+workers=8
+no_gif=true
+joint_checkpoint=results/week5_coupled_rl/best_policy.pt

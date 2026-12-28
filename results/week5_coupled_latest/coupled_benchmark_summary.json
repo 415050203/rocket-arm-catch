@@ -1,0 +1,226 @@
+{
+  "n_trials_per_window": 200,
+  "seed": 42,
+  "arm_ckpt": "results/week3_rl/best_policy.pt",
+  "arm_ckpt_note": "Pre-B12 6-D arm-only checkpoint (cross-asset reference only on B12 geometry).",
+  "joint_ckpt": "results/week5_coupled_rl/latest_policy.pt",
+  "trials_csv": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week5_coupled_latest\\coupled_mc_trials.csv",
+  "approach_showcase": {
+    "arm_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 3.5020000000000002,
+      "peak_pin_fn_kN": 170.80512287314045,
+      "peak_hull_fn_kN": 651.0016447643345,
+      "peak_total_fz_kN": 166.54146759365017,
+      "steady_fz_kN": 0.0,
+      "max_tip_horiz_def_cm": 15.559009934057455,
+      "max_tip_vert_def_cm": 7.811996211585997,
+      "max_combined_moment_kNm": 3069.261903500188,
+      "max_tilt_deg": 13.503074216691232,
+      "final_tilt_deg": 12.8778346508893,
+      "final_pin_z_m": -101.83991569052557,
+      "final_vz_m_s": -44.943871327072955,
+      "final_speed_m_s": 45.07834537505569,
+      "catch_success": false
+    },
+    "coupled_joint_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 5.908,
+      "peak_pin_fn_kN": 296.7835048616414,
+      "peak_hull_fn_kN": 28.470688963384667,
+      "peak_total_fz_kN": 512.6017916139283,
+      "steady_fz_kN": 295.422669029306,
+      "max_tip_horiz_def_cm": 3.6960875134328415,
+      "max_tip_vert_def_cm": 10.716066280974552,
+      "max_combined_moment_kNm": 3452.7364561132495,
+      "max_tilt_deg": 7.1474107318833795,
+      "final_tilt_deg": 0.22102669813205533,
+      "final_pin_z_m": 0.8775910290184168,
+      "final_vz_m_s": -0.012924839324190262,
+      "final_speed_m_s": 0.03802015331304448,
+      "catch_success": true
+    }
+  },
+  "dual_window_summary": {
+    "terminal": {
+      "arm_pd": {
+        "n_trials": 200,
+        "catch_rate": 0.58,
+        "safe_rate": 0.415,
+        "mean_peak_force_kN": 975.8880933913035,
+        "p95_peak_force_kN": 1331.5144598988509,
+        "p95_moment_kNm": 9913.302796913733
+      },
+      "arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.415,
+        "safe_rate": 0.35,
+        "mean_peak_force_kN": 668.7513916605941,
+        "p95_peak_force_kN": 1124.8552175008715,
+        "p95_moment_kNm": 9136.076641046178
+      },
+      "coupled_imp": {
+        "n_trials": 200,
+        "catch_rate": 0.99,
+        "safe_rate": 0.985,
+        "mean_peak_force_kN": 391.69241249616823,
+        "p95_peak_force_kN": 494.6976300383936,
+        "p95_moment_kNm": 5264.664631261802
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.92,
+        "safe_rate": 0.915,
+        "mean_peak_force_kN": 383.09119011823407,
+        "p95_peak_force_kN": 483.7034755507846,
+        "p95_moment_kNm": 5143.273869813536
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.995,
+        "safe_rate": 0.995,
+        "mean_peak_force_kN": 396.7337310885336,
+        "p95_peak_force_kN": 496.48637641735405,
+        "p95_moment_kNm": 5351.824212890825
+      }
+    },
+    "approach": {
+      "arm_pd": {
+        "n_trials": 200,
+        "catch_rate": 0.035,
+        "safe_rate": 0.005,
+        "mean_peak_force_kN": 856.5023731833796,
+        "p95_peak_force_kN": 1391.540913252225,
+        "p95_moment_kNm": 8523.12389453945
+      },
+      "arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.02,
+        "safe_rate": 0.005,
+        "mean_peak_force_kN": 887.2669629277678,
+        "p95_peak_force_kN": 1876.7868388942609,
+        "p95_moment_kNm": 10450.249070684633
+      },
+      "coupled_imp": {
+        "n_trials": 200,
+        "catch_rate": 0.945,
+        "safe_rate": 0.945,
+        "mean_peak_force_kN": 294.4726571999623,
+        "p95_peak_force_kN": 366.2283154521659,
+        "p95_moment_kNm": 4062.866578124302
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.95,
+        "safe_rate": 0.95,
+        "mean_peak_force_kN": 286.6040972907864,
+        "p95_peak_force_kN": 330.44527805754325,
+        "p95_moment_kNm": 3798.998443643294
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 200,
+        "catch_rate": 0.965,
+        "safe_rate": 0.965,
+        "mean_peak_force_kN": 297.37346508286356,
+        "p95_peak_force_kN": 396.36552644198355,
+        "p95_moment_kNm": 4346.339131352052
+      }
+    }
+  },
+  "paired_significance": {
+    "terminal": {
+      "coupled_joint_ppo_vs_arm_pd": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 58.00000000000001,
+        "mcnemar_a_only": 116,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 2.407412430484045e-35,
+        "mean_force_diff_kN": -579.1543623027699,
+        "wilcoxon_force_p_value": 6.721966669025443e-34,
+        "mean_moment_diff_kNm": -1812.5667765971086,
+        "wilcoxon_moment_p_value": 1.4798936378547886e-22
+      },
+      "coupled_joint_ppo_vs_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 64.5,
+        "mcnemar_a_only": 129,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 2.938735877055719e-39,
+        "mean_force_diff_kN": -272.01766057206044,
+        "wilcoxon_force_p_value": 6.822926523433194e-34,
+        "mean_moment_diff_kNm": -1993.7949827493867,
+        "wilcoxon_moment_p_value": 9.689715722576134e-27
+      },
+      "coupled_joint_ppo_vs_coupled_imp": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 1.0000000000000009,
+        "mcnemar_a_only": 2,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 0.5,
+        "mean_force_diff_kN": 5.041318592365438,
+        "wilcoxon_force_p_value": 0.23901026787792035,
+        "mean_moment_diff_kNm": 90.53502168784019,
+        "wilcoxon_moment_p_value": 0.019458644522598052
+      },
+      "coupled_joint_ppo_vs_coupled_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 7.9999999999999964,
+        "mcnemar_a_only": 16,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 3.0517578125e-05,
+        "mean_force_diff_kN": 13.64254097029946,
+        "wilcoxon_force_p_value": 0.0015963094774708716,
+        "mean_moment_diff_kNm": 212.62361127101255,
+        "wilcoxon_moment_p_value": 2.843765768359415e-06
+      }
+    },
+    "approach": {
+      "coupled_joint_ppo_vs_arm_pd": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 96.0,
+        "mcnemar_a_only": 192,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 3.1861838222649046e-58,
+        "mean_force_diff_kN": -559.1289081005161,
+        "wilcoxon_force_p_value": 1.5025132576170275e-34,
+        "mean_moment_diff_kNm": -867.9366745021185,
+        "wilcoxon_moment_p_value": 0.0002553336561511465
+      },
+      "coupled_joint_ppo_vs_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 96.0,
+        "mcnemar_a_only": 192,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 3.1861838222649046e-58,
+        "mean_force_diff_kN": -589.8934978449045,
+        "wilcoxon_force_p_value": 1.4579385692155708e-34,
+        "mean_moment_diff_kNm": -1058.0573063877337,
+        "wilcoxon_moment_p_value": 0.13308949161652556
+      },
+      "coupled_joint_ppo_vs_coupled_imp": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 2.0000000000000018,
+        "mcnemar_a_only": 4,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 0.125,
+        "mean_force_diff_kN": 2.9008078829012196,
+        "wilcoxon_force_p_value": 0.4562399935648689,
+        "mean_moment_diff_kNm": 68.6667613065943,
+        "wilcoxon_moment_p_value": 0.6962005249197603
+      },
+      "coupled_joint_ppo_vs_coupled_arm_ppo": {
+        "n_paired": 200,
+        "safe_rate_diff_pct": 1.5000000000000013,
+        "mcnemar_a_only": 3,
+        "mcnemar_b_only": 0,
+        "mcnemar_p_value": 0.25,
+        "mean_force_diff_kN": 10.769367792077196,
+        "wilcoxon_force_p_value": 0.35065042528585433,
+        "mean_moment_diff_kNm": 133.29247046873203,
+        "wilcoxon_moment_p_value": 0.059572718131226686
+      }
+    }
+  }
+}
