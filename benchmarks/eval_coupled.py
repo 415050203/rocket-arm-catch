@@ -317,13 +317,14 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     ctrls = _build_all_five_controllers(params, imp_kw, arm_ckpt, joint_ckpt)
     ctrl_names = list(ctrls.keys())
 
-    # 1. High-altitude 8 m approach showcase (Fig. 8 + optional 3D GIF)
+    # 1. High-altitude 8 m approach showcase (Fig. 8 + optional 3D GIF, 22 deg wide-open wait)
     app_ic = CatchInitialCondition(
         rocket_pos_xy=(8.5, 1.60),
         pin_clearance_z=7.50,
         rocket_vel_xyz=(-0.80, 1.20, -2.40),
         rocket_euler_deg=(5.5, -4.0, 8.0),
         rocket_omega_xyz=(0.05, -0.04, 0.06),
+        open_angle_deg=22.0,
     )
     best_coupled_key = "coupled_joint_ppo" if "coupled_joint_ppo" in ctrls else "coupled_arm_ppo"
     best_coupled_lbl = "10-D 联合耦合 PPO" if best_coupled_key == "coupled_joint_ppo" else "箭控 TVC/RCS + 抱臂 PPO"
@@ -359,7 +360,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     # 2. Dual-Window Paired Monte Carlo (terminal 1.2 m + approach 6~10 m)
     rng = np.random.default_rng(args.seed)
     term_ics = [sample_random_ic(rng, params, dr_scale=1.0, open_angle_deg=14.0) for _ in range(args.n_trials)]
-    app_ics = [sample_approach_ic(rng, params, dr_scale=1.0, open_angle_deg=14.0) for _ in range(args.n_trials)]
+    app_ics = [sample_approach_ic(rng, params, dr_scale=1.0, open_angle_deg=22.0) for _ in range(args.n_trials)]
 
     tasks = (
         [("terminal", i, 4.0, ic, c) for c in ctrl_names for i, ic in enumerate(term_ics)]

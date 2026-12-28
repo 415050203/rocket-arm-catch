@@ -206,10 +206,11 @@ def _build_rocket_3d_xml(params: SystemParams) -> str:
     fric_str = _fmt((c.friction_mu, 0.005, 0.0001))
 
     z_pin = r.com_below_pin
-    y_pin_in = r.radius - 0.15
+    y_pin_in = r.radius - 0.08
     y_pin_out = r.radius + r.pin_overhang
     z_mid = 0.5 * (r.hull_z_bottom + r.hull_z_top)
     half_h = 0.5 * (r.hull_z_top - r.hull_z_bottom)
+    z_fin = min(r.hull_z_top - 1.75, z_pin + 1.35)
 
     return f"""    <body name="rocket" pos="0 0 0">
       <freejoint name="rocket_free"/>
@@ -221,40 +222,44 @@ def _build_rocket_3d_xml(params: SystemParams) -> str:
             friction="{fric_str}" solref="{solref_hull}" solimp="{solimp_str}"
             rgba="0.89 0.91 0.94 1"/>
 
+      <!-- SpaceX Super Heavy B12-style stubby forged-steel catch pins (180 deg apart, just below grid fins) -->
       <geom name="rocket_pin_pos_y" type="capsule"
             fromto="0 {y_pin_in:.6f} {z_pin:.6f}  0 {y_pin_out:.6f} {z_pin:.6f}" size="{r.pin_radius:.6f}"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="{fric_str}" solref="{solref_pin}" solimp="{solimp_str}"
-            rgba="0.95 0.42 0.10 1"/>
+            rgba="0.90 0.48 0.14 1"/>
       <geom name="rocket_pin_neg_y" type="capsule"
             fromto="0 {-y_pin_in:.6f} {z_pin:.6f}  0 {-y_pin_out:.6f} {z_pin:.6f}" size="{r.pin_radius:.6f}"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="{fric_str}" solref="{solref_pin}" solimp="{solimp_str}"
-            rgba="0.95 0.42 0.10 1"/>
+            rgba="0.90 0.48 0.14 1"/>
 
-      <geom name="pin_collar_pos" type="box" pos="0 {r.radius + 0.08:.4f} {z_pin:.4f}" size="0.46 0.24 0.44"
-            contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
-      <geom name="pin_collar_neg" type="box" pos="0 {-(r.radius + 0.08):.4f} {z_pin:.4f}" size="0.46 0.24 0.44"
-            contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
-      <geom name="pin_strut_pos" type="capsule" fromto="0 {r.radius - 0.05:.4f} {z_pin - 1.15:.4f} 0 {r.radius + 0.42:.4f} {z_pin - 0.22:.4f}"
-            size="0.12" contype="0" conaffinity="0" rgba="0.26 0.28 0.32 1"/>
-      <geom name="pin_strut_neg" type="capsule" fromto="0 {-(r.radius - 0.05):.4f} {z_pin - 1.15:.4f} 0 {-(r.radius + 0.42):.4f} {z_pin - 0.22:.4f}"
-            size="0.12" contype="0" conaffinity="0" rgba="0.26 0.28 0.32 1"/>
+      <!-- Structural load-ring reinforcement & flush B12 aerodynamic thermal fairings -->
+      <geom name="catch_ring_frame" type="cylinder" pos="0 0 {z_pin:.4f}" size="{r.radius + 0.03:.4f} 0.34"
+            contype="0" conaffinity="0" rgba="0.22 0.24 0.28 1"/>
+      <geom name="pin_fairing_pos" type="box" pos="0 {r.radius + 0.04:.4f} {z_pin + 0.18:.4f}" size="0.34 0.18 0.38"
+            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
+      <geom name="pin_fairing_neg" type="box" pos="0 {-(r.radius + 0.04):.4f} {z_pin + 0.18:.4f}" size="0.34 0.18 0.38"
+            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
+      <geom name="pin_aero_wedge_pos" type="box" pos="0 {r.radius + 0.02:.4f} {z_pin + 0.62:.4f}" euler="0.42 0 0"
+            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
+      <geom name="pin_aero_wedge_neg" type="box" pos="0 {-(r.radius + 0.02):.4f} {z_pin + 0.62:.4f}" euler="-0.42 0 0"
+            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
 
-      <geom name="interstage_ring" type="cylinder" pos="0 0 {r.hull_z_top - 1.0:.4f}" size="{r.radius + 0.025:.4f} 1.05"
+      <geom name="interstage_ring" type="cylinder" pos="0 0 {r.hull_z_top - 0.85:.4f}" size="{r.radius + 0.025:.4f} 0.90"
             contype="0" conaffinity="0" rgba="0.15 0.17 0.21 1"/>
-      <geom name="fuselage_stripe" type="cylinder" pos="0 0 {z_pin - 2.6:.4f}" size="{r.radius + 0.015:.4f} 0.45"
+      <geom name="fuselage_stripe" type="cylinder" pos="0 0 {z_pin - 3.2:.4f}" size="{r.radius + 0.015:.4f} 0.45"
             contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
-      <geom name="orientation_bar" type="box" pos="{r.radius + 0.03:.4f} 0 {z_pin - 5.5:.4f}" size="0.04 0.22 2.2"
+      <geom name="orientation_bar" type="box" pos="{r.radius + 0.03:.4f} 0 {z_pin - 6.0:.4f}" size="0.04 0.22 2.2"
             contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
 
-      <geom name="gridfin_1" type="box" pos="{0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_pin + 1.9:.4f}"
+      <geom name="gridfin_1" type="box" pos="{0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
             euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_2" type="box" pos="{-0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_pin + 1.9:.4f}"
+      <geom name="gridfin_2" type="box" pos="{-0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
             euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_3" type="box" pos="{-0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_pin + 1.9:.4f}"
+      <geom name="gridfin_3" type="box" pos="{-0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
             euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_4" type="box" pos="{0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_pin + 1.9:.4f}"
+      <geom name="gridfin_4" type="box" pos="{0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
             euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
 
       <geom name="engine_skirt" type="cylinder" pos="0 0 {r.hull_z_bottom - 0.55:.4f}" size="{r.radius * 0.92:.4f} 0.55"

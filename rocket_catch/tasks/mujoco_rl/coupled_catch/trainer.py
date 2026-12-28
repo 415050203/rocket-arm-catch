@@ -42,12 +42,12 @@ def build_dual_window_validation_suite() -> list[tuple[str, str, float, CatchIni
         ("term_vy_neg", "terminal", 4.0, CatchInitialCondition((7.7, -0.25), 1.15, (-0.4, -1.05, -1.40), (-3.0, -1.5, -5.0), (-0.04, -0.02, -0.04))),
         ("term_steep_vz", "terminal", 4.0, CatchInitialCondition((7.5, 0.20), 1.20, (0.2, 0.35, -1.85), (1.5, -2.0, 2.0), (0.02, -0.03, 0.02))),
         ("term_fwd_dx", "terminal", 4.0, CatchInitialCondition((8.1, 0.30), 1.15, (0.6, 0.45, -1.50), (3.5, 3.0, 6.0), (0.04, 0.04, 0.05))),
-        # --- Window 2: High-Altitude Large-Dispersion Approach 6~8 m (8.0 s eval) ---
-        ("app_lat_pos", "approach", 8.0, CatchInitialCondition((8.5, 1.60), 7.50, (-0.8, 1.20, -2.40), (5.5, -4.0, 8.0), (0.05, -0.04, 0.06))),
-        ("app_lat_neg", "approach", 8.0, CatchInitialCondition((6.4, -1.65), 7.50, (0.9, -1.30, -2.60), (-6.0, 4.5, -9.0), (-0.06, 0.04, -0.06))),
-        ("app_fast_vz", "approach", 8.0, CatchInitialCondition((7.9, 1.10), 8.00, (0.6, 0.90, -3.20), (4.5, -5.0, 10.0), (0.04, -0.05, 0.05))),
-        ("app_big_tilt", "approach", 8.0, CatchInitialCondition((6.8, 1.35), 7.00, (-1.0, -1.40, -2.20), (7.5, 6.5, -12.0), (0.08, 0.06, -0.08))),
-        ("app_extreme", "approach", 8.0, CatchInitialCondition((9.1, -1.80), 8.50, (-1.4, 1.50, -2.80), (-7.0, -6.0, 12.0), (-0.07, -0.06, 0.08))),
+        # --- Window 2: High-Altitude Large-Dispersion Approach 6~8 m (8.0 s eval, 22 deg wide wait) ---
+        ("app_lat_pos", "approach", 8.0, CatchInitialCondition((8.5, 1.60), 7.50, (-0.8, 1.20, -2.40), (5.5, -4.0, 8.0), (0.05, -0.04, 0.06), open_angle_deg=22.0)),
+        ("app_lat_neg", "approach", 8.0, CatchInitialCondition((6.4, -1.65), 7.50, (0.9, -1.30, -2.60), (-6.0, 4.5, -9.0), (-0.06, 0.04, -0.06), open_angle_deg=22.0)),
+        ("app_fast_vz", "approach", 8.0, CatchInitialCondition((7.9, 1.10), 8.00, (0.6, 0.90, -3.20), (4.5, -5.0, 10.0), (0.04, -0.05, 0.05), open_angle_deg=22.0)),
+        ("app_big_tilt", "approach", 8.0, CatchInitialCondition((6.8, 1.35), 7.00, (-1.0, -1.40, -2.20), (7.5, 6.5, -12.0), (0.08, 0.06, -0.08), open_angle_deg=22.0)),
+        ("app_extreme", "approach", 8.0, CatchInitialCondition((9.1, -1.80), 8.50, (-1.4, 1.50, -2.80), (-7.0, -6.0, 12.0), (-0.07, -0.06, 0.08), open_angle_deg=22.0)),
     ]
 
 

@@ -24,10 +24,12 @@ class CoupledCatchEnvCfg:
     ctrl_substeps: int = 10
     """Physics substeps per 50 Hz RL step (10 x 0.002 s = 0.02 s)."""
     open_angle_deg: float = 14.0
-    close_duration_s: float = 1.10
+    approach_open_angle_deg: float = 22.0
+    """Wide-open waiting angle (deg) during high-altitude approach (±3.5 m clearance)."""
+    close_duration_s: float = 1.05
     corridor_clearance_deg: float = 0.80
-    close_trigger_clearance_m: float = 2.80
-    """Pin altitude clearance (m) below which arms initiate smooth quintic closing."""
+    close_trigger_clearance_m: float = 1.75
+    """Pin altitude clearance (m) below which arms initiate dual-gated quintic closing."""
     dr_scale: float = 1.0
     # Safety termination bounds (generous horizontally for approach window)
     min_pin_z_m: float = -0.50

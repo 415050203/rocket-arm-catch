@@ -31,16 +31,16 @@ class RocketParams:
     """Axial roll/yaw moment of inertia about CoM (t·m²)."""
     inertia_xy: float = 1600.0
     """Transverse pitch/roll moment of inertia about CoM (t·m²)."""
-    com_below_pin: float = 10.0
-    """Vertical offset of catch pins above CoM (m); self-stabilizing pendulum."""
+    com_below_pin: float = 10.8
+    """Vertical offset of catch pins above CoM (m); tucked directly below grid fins (B12 style)."""
     hull_z_bottom: float = -12.0
     """Engine skirt bottom z-coordinate in booster body frame (m)."""
     hull_z_top: float = 14.0
     """Interstage top z-coordinate in booster body frame (m)."""
-    pin_overhang: float = 1.15
-    """Radial protrusion of each top catch pin beyond hull radius R (m)."""
-    pin_radius: float = 0.24
-    """Cylindrical forged-steel catch pin radius (m)."""
+    pin_overhang: float = 0.62
+    """Radial protrusion of each stubby B12 catch pin beyond hull radius R (m, ~15% of diameter)."""
+    pin_radius: float = 0.22
+    """Stubby forged-steel cylindrical catch pin radius (m)."""
     nominal_x: float = 7.5
     """Nominal horizontal capture center x relative to tower hinges (m)."""
     nominal_y: float = 0.0
@@ -195,8 +195,8 @@ class RocketActuatorParams:
     """Engine gimbal pivot position in booster body frame relative to CoM (m)."""
     max_gimbal_rad: float = math.radians(8.0)
     """Circular 2D TVC gimbal cone limit (rad, 8 deg)."""
-    max_rcs_torque_kNm: tuple[float, float, float] = (320.0, 320.0, 140.0)
-    """Body-frame 3-axis RCS torque limits ``(Mx, My, Mz)`` (kN·m)."""
+    max_rcs_torque_kNm: tuple[float, float, float] = (550.0, 550.0, 180.0)
+    """Body-frame 3-axis RCS / hot-gas thruster torque limits ``(Mx, My, Mz)`` (kN·m)."""
     gimbal_tau_s: float = 0.04
     """First-order hydraulic TVC servo time constant (s)."""
     throttle_tau_s: float = 0.05

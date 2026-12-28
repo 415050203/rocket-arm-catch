@@ -45,7 +45,7 @@ def sample_approach_ic(
     rng: np.random.Generator,
     params: SystemParams,
     dr_scale: float = 1.0,
-    open_angle_deg: float = 14.0,
+    open_angle_deg: float = 22.0,
     max_clearance_m: float | None = None,
 ) -> CatchInitialCondition:
     """Sample a high-altitude large-dispersion 3D approach IC from ``ApproachEnvelopeParams``."""
@@ -90,6 +90,7 @@ def sample_coupled_ic(
     window_mode: Literal["terminal", "approach", "mixed"] = "mixed",
     dr_scale: float = 1.0,
     open_angle_deg: float = 14.0,
+    approach_open_angle_deg: float = 22.0,
     train_approach_max_z: float | None = 6.5,
 ) -> tuple[CatchInitialCondition, str]:
     """Sample an IC from terminal, approach, or 50/50 mixed dual window."""
@@ -98,7 +99,7 @@ def sample_coupled_ic(
     if window_mode == "approach":
         return (
             sample_approach_ic(
-                rng, params, dr_scale=dr_scale, open_angle_deg=open_angle_deg, max_clearance_m=train_approach_max_z
+                rng, params, dr_scale=dr_scale, open_angle_deg=approach_open_angle_deg, max_clearance_m=train_approach_max_z
             ),
             "approach",
         )
@@ -106,7 +107,7 @@ def sample_coupled_ic(
         return sample_random_ic(rng, params, dr_scale=dr_scale, open_angle_deg=open_angle_deg), "terminal"
     return (
         sample_approach_ic(
-            rng, params, dr_scale=dr_scale, open_angle_deg=open_angle_deg, max_clearance_m=train_approach_max_z
+            rng, params, dr_scale=dr_scale, open_angle_deg=approach_open_angle_deg, max_clearance_m=train_approach_max_z
         ),
         "approach",
     )
@@ -252,9 +253,15 @@ class CoupledCatchEnv:
                 m_max = m_arm
         return m_max
 
-    def _sample_arm_target(self, pin_z_m: float) -> dict[str, np.ndarray]:
-        z_clear = pin_z_m - self.z_td_pin
-        if self._t_close_start is None and z_clear <= self.cfg.close_trigger_clearance_m:
+    def _sample_arm_target(self, pin_pos: np.ndarray, vel: np.ndarray) -> dict[str, np.ndarray]:
+        z_clear = max(0.0, float(pin_pos[2]) - self.z_td_pin)
+        v_down = max(-float(vel[2]), 0.45)
+        t_go = z_clear / v_down
+        lat_aligned = (abs(float(pin_pos[1])) <= 0.90) and (abs(float(vel[1])) <= 1.10)
+        if self._t_close_start is None and (
+            (t_go <= 1.35 and z_clear <= self.cfg.close_trigger_clearance_m and lat_aligned)
+            or (z_clear <= 0.75)
+        ):
             self._t_close_start = self._t_now
         t_rel = 0.0 if self._t_close_start is None else max(0.0, self._t_now - self._t_close_start)
         return self.trajectory.sample(t_rel)
@@ -268,11 +275,22 @@ class CoupledCatchEnv:
         scale = self.dr_scale if dr_scale is None else float(dr_scale)
         if ic is None:
             ic, self._window_tag = sample_coupled_ic(
-                self.rng, self.params, window_mode=self.cfg.window_mode, dr_scale=scale, open_angle_deg=self.cfg.open_angle_deg
+                self.rng,
+                self.params,
+                window_mode=self.cfg.window_mode,
+                dr_scale=scale,
+                open_angle_deg=self.cfg.open_angle_deg,
+                approach_open_angle_deg=self.cfg.approach_open_angle_deg,
             )
         else:
             self._window_tag = "approach" if ic.pin_clearance_z > 3.0 else "terminal"
 
+        self.trajectory = QuinticCloseTrajectory.from_degrees(
+            open_angle_deg=ic.open_angle_deg,
+            nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
+            corridor_clearance_deg=self.cfg.corridor_clearance_deg,
+            duration_s=self.cfg.close_duration_s,
+        )
         set_initial_3d_capture_state(self.model, self.data, self.params, ic)
         self.arm_ctrl.reset()
         self.rocket_ctrl.reset()
@@ -294,7 +312,7 @@ class CoupledCatchEnv:
         self._ep_peak_moment = 0.0
 
         state, st, cw = self._build_state()
-        target = self._sample_arm_target(float(st["pin_pos"][2]))
+        target = self._sample_arm_target(st["pin_pos"], st["vel"])
         obs = compute_coupled_observation(
             state=state,
             target=target,
@@ -316,7 +334,10 @@ class CoupledCatchEnv:
         self._filt_arm_act = (1.0 - a_arm) * self._filt_arm_act + a_arm * a_clip[:6]
         self._filt_rock_res = (1.0 - a_rock) * self._filt_rock_res + a_rock * a_clip[6:10]
 
-        k_d, b_d, bias = decode_vic_action(self._filt_arm_act, self.cfg.action_map)
+        arm_a = self._filt_arm_act.copy()
+        if self._t_close_start is None:
+            arm_a[4:6] = 0.0
+        k_d, b_d, bias = decode_vic_action(arm_a, self.cfg.action_map)
         self.arm_ctrl.set_impedance(k_d, b_d, bias)
 
         dt = self.params.contact.sim_dt
@@ -327,7 +348,7 @@ class CoupledCatchEnv:
 
         for _ in range(self.cfg.ctrl_substeps):
             state, st, cw = self._build_state()
-            target = self._sample_arm_target(float(st["pin_pos"][2]))
+            target = self._sample_arm_target(st["pin_pos"], st["vel"])
             last_tau = self.arm_ctrl.update(target, state)
             self.data.ctrl[0] = float(last_tau[0])
             self.data.ctrl[1] = float(last_tau[1])
@@ -339,6 +360,8 @@ class CoupledCatchEnv:
                 omega_b=st["omega"],
                 arm_q=state["arm_q"],
                 residual=self._filt_rock_res,
+                closing_active=self._t_close_start is not None,
+                com_pos=st["pos"],
             )
             pin_fn_tot = float(cw["top_fn_pin"] + cw["bot_fn_pin"])
             self.rocket_act.apply(self.model, self.data, self._t_now, r_cmd, pin_fn_tot, float(st["pin_pos"][2]))
@@ -429,7 +452,7 @@ class CoupledCatchEnv:
         self._ep_return += reward
         self._prev_arm_act = self._filt_arm_act.copy()
 
-        next_target = self._sample_arm_target(float(st["pin_pos"][2]))
+        next_target = self._sample_arm_target(st["pin_pos"], st["vel"])
         obs = compute_coupled_observation(
             state=next_state,
             target=next_target,

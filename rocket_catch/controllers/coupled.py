@@ -42,7 +42,7 @@ class CoupledCatchController(ControllerBase):
         rocket_cfg: RocketCascadeCfg | None = None,
         coupled_corridor: bool = True,
         joint_checkpoint_path: str | Path | None = None,
-        close_trigger_clearance_m: float = 2.80,
+        close_trigger_clearance_m: float = 1.75,
         device: str = "cpu",
     ) -> None:
         super().__init__(params)
@@ -83,11 +83,9 @@ class CoupledCatchController(ControllerBase):
                 else AdmittanceImpedanceController(params=params, m_d=220.0, k_d=14000.0, b_d=2600.0, flex_damp_gain=0.0)
             )
 
-        self.base_trajectory = QuinticCloseTrajectory.from_degrees(
-            open_angle_deg=14.0,
-            nominal_close_angle_rad=params.arm.nominal_close_angle_rad,
-            corridor_clearance_deg=0.80,
-            duration_s=1.10,
+        self.base_trajectory: QuinticCloseTrajectory | None = None
+        self._hold_pd = AdmittanceImpedanceController(
+            params=params, m_d=220.0, k_d=16000.0, b_d=4000.0, flex_damp_gain=0.0
         )
         self._t_close_start: float | None = None
         self._tick = 0
@@ -134,7 +132,9 @@ class CoupledCatchController(ControllerBase):
 
     def reset(self) -> None:
         self.arm_ctrl.reset()
+        self._hold_pd.reset()
         self.rocket_ctrl.reset()
+        self.base_trajectory = None
         self._t_close_start = None
         self._tick = 0
         self._filt_arm_act[:] = 0.0
@@ -146,16 +146,41 @@ class CoupledCatchController(ControllerBase):
 
     def _effective_arm_target(self, state: CatchState) -> CatchTarget:
         t_now = float(state.get("t", 0.0))
+        if self.base_trajectory is None:
+            arm_q = np.asarray(state["arm_q"], dtype=float)
+            init_open_deg = max(14.0, float(np.degrees(max(abs(arm_q[0]), abs(arm_q[1])))))
+            self.base_trajectory = QuinticCloseTrajectory.from_degrees(
+                open_angle_deg=init_open_deg,
+                nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
+                corridor_clearance_deg=0.80,
+                duration_s=1.05,
+            )
+
         pin_pos = np.asarray(state["rocket_pin_pos"], dtype=float)
-        z_clear = float(pin_pos[2]) - self.z_td_pin
-        if self._t_close_start is None and z_clear <= self.close_trigger_clearance_m:
+        vel = np.asarray(state["rocket_vel"], dtype=float)
+        z_clear = max(0.0, float(pin_pos[2]) - self.z_td_pin)
+        v_down = max(-float(vel[2]), 0.45)
+        t_go = z_clear / v_down
+        lat_aligned = (abs(float(pin_pos[1])) <= 0.90) and (abs(float(vel[1])) <= 1.10)
+        if self._t_close_start is None and (
+            (t_go <= 1.35 and z_clear <= self.close_trigger_clearance_m and lat_aligned)
+            or (z_clear <= 0.75)
+        ):
             self._t_close_start = t_now
         t_rel = 0.0 if self._t_close_start is None else max(0.0, t_now - self._t_close_start)
         return self.base_trajectory.sample(t_rel)
 
     def update(self, target: CatchTarget, state: CatchState) -> np.ndarray:
-        """Compute arm root torques (and update 50 Hz joint PPO policy when enabled)."""
+        """Compute arm root torques (hold wide open until dual gate triggers, then close)."""
         eff_target = self._effective_arm_target(state)
+        closing_active = self._t_close_start is not None
+
+        if not closing_active and not self.is_joint_rl:
+            # Hold wide-open waiting stance cleanly with zero premature arm-PPO swing
+            tau = self._hold_pd.update(eff_target, state)
+            self.target = self._hold_pd.target
+            self._tick += 1
+            return tau
 
         if self.is_joint_rl and self.joint_model is not None:
             if self._tick % self.ctrl_substeps == 0:
@@ -169,7 +194,7 @@ class CoupledCatchController(ControllerBase):
                     fz_total_kN=float(state.get("fz_total", 0.0)),
                     thrust_kN=float(state.get("rocket_thrust_kN", 0.0)),
                     gimbal_rad=np.asarray(state.get("rocket_gimbal_rad", np.zeros(2)), dtype=float),
-                    closing_active=self._t_close_start is not None,
+                    closing_active=closing_active,
                 )
                 obs_t = torch.as_tensor(
                     self.obs_rms.normalize(obs), dtype=torch.float32, device=self.device
@@ -183,7 +208,11 @@ class CoupledCatchController(ControllerBase):
                 self._filt_rock_res = (1.0 - a_rock_alpha) * self._filt_rock_res + a_rock_alpha * act_10[6:10]
 
                 if isinstance(self.arm_ctrl, AdmittanceImpedanceController):
-                    k_d, b_d, bias = decode_vic_action(self._filt_arm_act, self.action_map)
+                    # While wide-open waiting, suppress arm angle bias so arms never collide prematurely
+                    arm_a = self._filt_arm_act.copy()
+                    if not closing_active:
+                        arm_a[4:6] = 0.0
+                    k_d, b_d, bias = decode_vic_action(arm_a, self.action_map)
                     self.arm_ctrl.set_impedance(k_d, b_d, bias)
 
         tau = self.arm_ctrl.update(eff_target, state)
@@ -200,4 +229,6 @@ class CoupledCatchController(ControllerBase):
             omega_b=np.asarray(state["rocket_omega"], dtype=float),
             arm_q=np.asarray(state["arm_q"], dtype=float),
             residual=self._filt_rock_res if self.is_joint_rl else None,
+            closing_active=self._t_close_start is not None,
+            com_pos=np.asarray(state["rocket_pos"], dtype=float),
         )

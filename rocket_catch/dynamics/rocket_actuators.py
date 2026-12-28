@@ -243,7 +243,7 @@ class RocketActuatorModel:
         f_world = R_ib @ thrust_b
         m_world = R_ib @ total_torque_b
 
-        bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "rocket_body")
+        bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "rocket")
         data.xfrc_applied[bid, 0:3] = f_world
         data.xfrc_applied[bid, 3:6] = m_world
 
