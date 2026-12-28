@@ -1,0 +1,7 @@
+﻿exit_code=0
+started=2026-12-28 20:03:16
+finished=2026-12-28 20:06:35
+elapsed_s=199.13
+n_trials=100
+workers=8
+no_gif=true

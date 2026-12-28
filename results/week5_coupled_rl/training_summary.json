@@ -1,0 +1,19 @@
+{
+  "best_checkpoint": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week5_coupled_rl\\best_policy.pt",
+  "latest_checkpoint": "F:\\大三上\\创新训练\\rocket-arm-catch\\results\\week5_coupled_rl\\latest_policy.pt",
+  "total_steps": 368000,
+  "baseline_coupled_cascade": {
+    "catch_rate": 0.9,
+    "safe_rate": 0.9,
+    "term_safe_rate": 1.0,
+    "app_safe_rate": 0.8,
+    "mean_peak_force_kN": 371.8092363081259,
+    "max_peak_force_kN": 453.19582056513923
+  },
+  "best_eval_score": {
+    "safe_rate": 1.0,
+    "catch_rate": 1.0,
+    "mean_peak_force_kN": 350.60584258218574,
+    "mean_return": -151.1278945117863
+  }
+}

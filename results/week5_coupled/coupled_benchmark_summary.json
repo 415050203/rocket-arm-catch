@@ -1,0 +1,126 @@
+{
+  "n_trials_per_window": 100,
+  "seed": 42,
+  "arm_ckpt": "results/week3_rl/best_policy.pt",
+  "joint_ckpt": "results/week5_coupled_rl/best_policy.pt",
+  "approach_showcase": {
+    "arm_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 3.5020000000000002,
+      "peak_pin_fn_kN": 170.80512287314045,
+      "peak_hull_fn_kN": 651.0016447643345,
+      "peak_total_fz_kN": 166.54146759365017,
+      "steady_fz_kN": 0.0,
+      "max_tip_horiz_def_cm": 15.559009934057455,
+      "max_tip_vert_def_cm": 7.811996211585997,
+      "max_combined_moment_kNm": 3069.261903500188,
+      "max_tilt_deg": 13.503074216691232,
+      "final_tilt_deg": 12.8778346508893,
+      "final_pin_z_m": -101.83991569052557,
+      "catch_success": false
+    },
+    "coupled_joint_ppo": {
+      "system": "TRUSS_3D",
+      "flexible": true,
+      "engine_cutoff_time_s": 5.338,
+      "peak_pin_fn_kN": 294.0636694159923,
+      "peak_hull_fn_kN": 0.0,
+      "peak_total_fz_kN": 571.2811015242972,
+      "steady_fz_kN": 293.8859639462101,
+      "max_tip_horiz_def_cm": 6.124776814318253,
+      "max_tip_vert_def_cm": 11.444228663242209,
+      "max_combined_moment_kNm": 3676.3165928751346,
+      "max_tilt_deg": 7.1523193953087,
+      "final_tilt_deg": 0.15291477704355325,
+      "final_pin_z_m": 0.8780826798682622,
+      "catch_success": true
+    }
+  },
+  "dual_window_summary": {
+    "terminal": {
+      "arm_pd": {
+        "n_trials": 100,
+        "catch_rate": 0.59,
+        "safe_rate": 0.44,
+        "mean_peak_force_kN": 1242.6523835371597,
+        "p95_peak_force_kN": 1332.6618379818665,
+        "p95_moment_kNm": 9853.050612677056
+      },
+      "arm_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.44,
+        "safe_rate": 0.36,
+        "mean_peak_force_kN": 673.5098540622139,
+        "p95_peak_force_kN": 1124.8552175008715,
+        "p95_moment_kNm": 9135.017331196043
+      },
+      "coupled_imp": {
+        "n_trials": 100,
+        "catch_rate": 1.0,
+        "safe_rate": 0.99,
+        "mean_peak_force_kN": 388.2404193428249,
+        "p95_peak_force_kN": 494.6976300383936,
+        "p95_moment_kNm": 5302.375915684528
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.93,
+        "safe_rate": 0.92,
+        "mean_peak_force_kN": 385.53894202804355,
+        "p95_peak_force_kN": 487.66758023972426,
+        "p95_moment_kNm": 5199.919068025115
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.93,
+        "safe_rate": 0.93,
+        "mean_peak_force_kN": 386.1193178179843,
+        "p95_peak_force_kN": 520.9723059116023,
+        "p95_moment_kNm": 5376.136866129936
+      }
+    },
+    "approach": {
+      "arm_pd": {
+        "n_trials": 100,
+        "catch_rate": 0.12,
+        "safe_rate": 0.05,
+        "mean_peak_force_kN": 822.0924726083954,
+        "p95_peak_force_kN": 1244.631495639751,
+        "p95_moment_kNm": 9326.745229945684
+      },
+      "arm_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.07,
+        "safe_rate": 0.01,
+        "mean_peak_force_kN": 844.1215174838333,
+        "p95_peak_force_kN": 1480.9079695406865,
+        "p95_moment_kNm": 10686.720373145177
+      },
+      "coupled_imp": {
+        "n_trials": 100,
+        "catch_rate": 0.91,
+        "safe_rate": 0.91,
+        "mean_peak_force_kN": 289.34827257227766,
+        "p95_peak_force_kN": 369.90381320789,
+        "p95_moment_kNm": 4123.106369944767
+      },
+      "coupled_arm_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.92,
+        "safe_rate": 0.92,
+        "mean_peak_force_kN": 281.8154065024167,
+        "p95_peak_force_kN": 351.27823591538464,
+        "p95_moment_kNm": 3948.873757016375
+      },
+      "coupled_joint_ppo": {
+        "n_trials": 100,
+        "catch_rate": 0.94,
+        "safe_rate": 0.94,
+        "mean_peak_force_kN": 359.71988465806544,
+        "p95_peak_force_kN": 462.6978413656591,
+        "p95_moment_kNm": 5024.356350145646
+      }
+    }
+  }
+}
