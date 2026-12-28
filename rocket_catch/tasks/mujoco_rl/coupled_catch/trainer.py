@@ -34,20 +34,34 @@ plt.rcParams["axes.unicode_minus"] = False
 
 
 def build_dual_window_validation_suite() -> list[tuple[str, str, float, CatchInitialCondition]]:
-    """Return 10 deterministic 3D test cases: 5 hard terminal (1.2 m) + 5 approach (6~8 m)."""
+    """Return 24 challenging deterministic 3D test cases: 12 terminal (1.2 m) + 12 approach (6~10 m)."""
     return [
-        # --- Window 1: Standard Terminal 1.2 m (4.0 s eval) ---
+        # --- Window 1: Standard Terminal 1.2 m (4.0 s eval, full error-envelope corners) ---
         ("term_off_nom", "terminal", 4.0, CatchInitialCondition((7.5, 0.35), 1.20, (0.0, 0.60, -1.30), (2.0, -1.5, 3.0), (0.02, -0.02, 0.03))),
         ("term_pos_y", "terminal", 4.0, CatchInitialCondition((7.5, 0.65), 1.20, (0.0, 0.50, -1.35), (2.5, 1.0, 4.0), (0.03, 0.01, 0.02))),
+        ("term_neg_y", "terminal", 4.0, CatchInitialCondition((7.3, -0.72), 1.15, (0.3, -0.65, -1.35), (-3.5, 2.0, -4.0), (-0.03, 0.02, -0.03))),
         ("term_vy_neg", "terminal", 4.0, CatchInitialCondition((7.7, -0.25), 1.15, (-0.4, -1.05, -1.40), (-3.0, -1.5, -5.0), (-0.04, -0.02, -0.04))),
+        ("term_vy_pos", "terminal", 4.0, CatchInitialCondition((7.2, 0.50), 1.10, (0.5, 1.10, -1.55), (4.0, -2.5, 6.0), (0.05, -0.03, 0.04))),
         ("term_steep_vz", "terminal", 4.0, CatchInitialCondition((7.5, 0.20), 1.20, (0.2, 0.35, -1.85), (1.5, -2.0, 2.0), (0.02, -0.03, 0.02))),
+        ("term_drop_hard", "terminal", 4.0, CatchInitialCondition((7.6, -0.45), 1.00, (-0.3, -0.75, -1.95), (-4.0, 3.0, -6.0), (-0.04, 0.03, -0.05))),
         ("term_fwd_dx", "terminal", 4.0, CatchInitialCondition((8.1, 0.30), 1.15, (0.6, 0.45, -1.50), (3.5, 3.0, 6.0), (0.04, 0.04, 0.05))),
-        # --- Window 2: High-Altitude Large-Dispersion Approach 6~8 m (8.0 s eval, 22 deg wide wait) ---
+        ("term_aft_dx", "terminal", 4.0, CatchInitialCondition((6.8, -0.35), 1.25, (-0.7, 0.80, -1.45), (-3.5, -3.5, 7.0), (-0.05, -0.03, 0.06))),
+        ("term_big_roll", "terminal", 4.0, CatchInitialCondition((7.4, 0.55), 1.30, (-0.5, 0.70, -1.60), (5.0, -3.5, -8.0), (0.06, -0.04, -0.06))),
+        ("term_corner_1", "terminal", 4.0, CatchInitialCondition((8.2, 0.70), 1.10, (0.7, 0.90, -1.75), (4.5, 4.0, 8.0), (0.05, 0.05, 0.06))),
+        ("term_corner_2", "terminal", 4.0, CatchInitialCondition((6.7, -0.68), 1.05, (-0.6, -0.95, -1.70), (-4.8, -3.8, -8.0), (-0.06, -0.04, -0.06))),
+        # --- Window 2: High-Altitude Large-Dispersion Approach 6~10 m (8.0 s eval, 22 deg wide wait) ---
         ("app_lat_pos", "approach", 8.0, CatchInitialCondition((8.5, 1.60), 7.50, (-0.8, 1.20, -2.40), (5.5, -4.0, 8.0), (0.05, -0.04, 0.06), open_angle_deg=22.0)),
         ("app_lat_neg", "approach", 8.0, CatchInitialCondition((6.4, -1.65), 7.50, (0.9, -1.30, -2.60), (-6.0, 4.5, -9.0), (-0.06, 0.04, -0.06), open_angle_deg=22.0)),
+        ("app_low_fast", "approach", 8.0, CatchInitialCondition((8.2, 1.30), 6.20, (-0.9, 1.15, -3.10), (5.0, -4.5, 9.0), (0.06, -0.05, 0.05), open_angle_deg=22.0)),
+        ("app_low_neg", "approach", 8.0, CatchInitialCondition((6.5, -1.45), 6.40, (1.1, -1.25, -2.90), (-6.5, 5.0, -10.0), (-0.06, 0.05, -0.07), open_angle_deg=22.0)),
         ("app_fast_vz", "approach", 8.0, CatchInitialCondition((7.9, 1.10), 8.00, (0.6, 0.90, -3.20), (4.5, -5.0, 10.0), (0.04, -0.05, 0.05), open_angle_deg=22.0)),
         ("app_big_tilt", "approach", 8.0, CatchInitialCondition((6.8, 1.35), 7.00, (-1.0, -1.40, -2.20), (7.5, 6.5, -12.0), (0.08, 0.06, -0.08), open_angle_deg=22.0)),
         ("app_extreme", "approach", 8.0, CatchInitialCondition((9.1, -1.80), 8.50, (-1.4, 1.50, -2.80), (-7.0, -6.0, 12.0), (-0.07, -0.06, 0.08), open_angle_deg=22.0)),
+        ("app_high_9p5", "approach", 8.0, CatchInitialCondition((8.8, 1.75), 9.50, (-1.2, 1.10, -2.50), (6.0, -5.5, 11.0), (0.05, -0.05, 0.07), open_angle_deg=22.0)),
+        ("app_high_10m", "approach", 8.0, CatchInitialCondition((6.0, -1.85), 9.90, (1.3, -1.35, -2.30), (-7.2, 6.0, -12.0), (-0.07, 0.06, -0.08), open_angle_deg=22.0)),
+        ("app_drift_out", "approach", 8.0, CatchInitialCondition((8.9, 1.90), 8.80, (1.1, 1.40, -2.70), (7.0, 5.5, 13.0), (0.07, 0.05, 0.08), open_angle_deg=22.0)),
+        ("app_drift_in", "approach", 8.0, CatchInitialCondition((5.9, -1.95), 9.20, (-1.2, -1.45, -2.90), (-7.5, -6.5, -14.0), (-0.08, -0.06, -0.08), open_angle_deg=22.0)),
+        ("app_steep_9m", "approach", 8.0, CatchInitialCondition((7.4, 1.50), 9.00, (0.8, -1.50, -3.40), (6.5, -7.0, 10.0), (0.06, -0.07, 0.06), open_angle_deg=22.0)),
     ]
 
 
@@ -98,6 +112,7 @@ def evaluate_coupled_suite(
         "eval_term_safe_rate": float(np.mean(term_safe)) if term_safe else 0.0,
         "eval_app_safe_rate": float(np.mean(app_safe)) if app_safe else 0.0,
         "eval_mean_peak_force_kN": float(np.mean(peaks)),
+        "eval_p95_peak_force_kN": float(np.percentile(peaks, 95)),
         "eval_max_peak_force_kN": float(np.max(peaks)),
         "per_case": per_case,
     }
@@ -140,6 +155,7 @@ def _evaluate_coupled_cascade_baseline(
         "term_safe_rate": float(np.mean(term_s)),
         "app_safe_rate": float(np.mean(app_s)),
         "mean_peak_force_kN": float(np.mean(peaks)),
+        "p95_peak_force_kN": float(np.percentile(peaks, 95)),
         "max_peak_force_kN": float(np.max(peaks)),
     }
 
@@ -157,7 +173,7 @@ def _plot_coupled_training(history: list[dict[str, float]], out_path: Path) -> N
     ax = axes[0, 0]
     ax.plot(steps, [h["train_mean_return"] for h in history], color="#2563eb", lw=1.8, label="训练均值回报")
     if eval_pts:
-        ax.plot(e_steps, [h["eval_mean_return"] for h in eval_pts], "o-", color="#ea580c", lw=2.0, ms=4.5, label="10-工况双窗口验证回报")
+        ax.plot(e_steps, [h["eval_mean_return"] for h in eval_pts], "o-", color="#ea580c", lw=2.0, ms=4.5, label="24-工况双窗口验证回报")
     ax.set_xlabel("控制步数 (k steps)")
     ax.set_ylabel("回合累计回报")
     ax.set_title("(a) 回合回报收敛曲线")
@@ -167,8 +183,8 @@ def _plot_coupled_training(history: list[dict[str, float]], out_path: Path) -> N
     ax = axes[0, 1]
     ax.plot(steps, [h["train_safe_rate"] * 100.0 for h in history], color="#16a34a", lw=1.6, alpha=0.75, label="训练安全捕获率")
     if eval_pts:
-        ax.plot(e_steps, [h["eval_term_safe_rate"] * 100.0 for h in eval_pts], "s-", color="#2563eb", lw=1.9, ms=4.5, label="验证: 1.2m 终端窗口")
-        ax.plot(e_steps, [h["eval_app_safe_rate"] * 100.0 for h in eval_pts], "^-", color="#15803d", lw=2.0, ms=4.8, label="验证: 8m 高空进近窗口")
+        ax.plot(e_steps, [h["eval_term_safe_rate"] * 100.0 for h in eval_pts], "s-", color="#2563eb", lw=1.9, ms=4.5, label="验证: 1.2m 终端窗口 (12例)")
+        ax.plot(e_steps, [h["eval_app_safe_rate"] * 100.0 for h in eval_pts], "^-", color="#15803d", lw=2.0, ms=4.8, label="验证: 6~10m 进近窗口 (12例)")
     ax.set_ylim(-5.0, 105.0)
     ax.set_xlabel("控制步数 (k steps)")
     ax.set_ylabel("安全捕获率 ≤600 kN (%)")
@@ -179,7 +195,9 @@ def _plot_coupled_training(history: list[dict[str, float]], out_path: Path) -> N
     ax = axes[1, 0]
     ax.plot(steps, [h["train_mean_peak_force_kN"] for h in history], color="#dc2626", lw=1.7, alpha=0.8, label="训练均值峰值力")
     if eval_pts:
-        ax.plot(e_steps, [h["eval_mean_peak_force_kN"] for h in eval_pts], "o-", color="#7c3aed", lw=2.0, ms=4.5, label="10-工况验证均值峰值力")
+        ax.plot(e_steps, [h["eval_mean_peak_force_kN"] for h in eval_pts], "o-", color="#7c3aed", lw=2.0, ms=4.5, label="24-工况验证均值峰值力")
+        if "eval_p95_peak_force_kN" in eval_pts[0]:
+            ax.plot(e_steps, [h["eval_p95_peak_force_kN"] for h in eval_pts], "s--", color="#0f766e", lw=1.6, ms=4.0, label="24-工况验证 P95 峰值力")
     ax.axhline(600.0, color="k", ls=":", lw=1.3, label="许用接触力红线 (600 kN)")
     ax.set_xlabel("控制步数 (k steps)")
     ax.set_ylabel("单臂峰值接触力 (kN)")
@@ -247,8 +265,26 @@ class CoupledPPOTrainer:
         self.ret_scaler = ReturnScaler(num_envs=self.ppo_cfg.num_envs, gamma=self.ppo_cfg.gamma)
 
         self.global_step = 0
-        self.best_score: tuple[float, float, float, float] = (-1.0, -1.0, -1e9, -1e9)
+        self.best_score: tuple[float, float, float, float, float] = (-1.0, -1.0, -1.0, -1e9, -1e9)
         self.history: list[dict[str, float]] = []
+
+    def load_checkpoint(self, path: str | Path) -> None:
+        """Resume training cleanly from a saved 10-D coupled PPO checkpoint."""
+        p = Path(path)
+        if not p.exists():
+            raise FileNotFoundError(f"Resume checkpoint not found: {p}")
+        ckpt = torch.load(p, map_location=self.device, weights_only=False)
+        self.model.load_state_dict(ckpt["actor_critic"])
+        if "actor_optimizer" in ckpt:
+            self.actor_optimizer.load_state_dict(ckpt["actor_optimizer"])
+        if "critic_optimizer" in ckpt:
+            self.critic_optimizer.load_state_dict(ckpt["critic_optimizer"])
+        if "obs_rms" in ckpt:
+            self.obs_rms.load_state_dict(ckpt["obs_rms"])
+        if "ret_rms" in ckpt:
+            self.ret_scaler.load_state_dict(ckpt["ret_rms"])
+        self.global_step = int(ckpt.get("global_step", 0))
+        print(f"[Coupled-PPO] Resumed checkpoint <- {p.resolve()} (global_step={self.global_step:,})")
 
     def save_checkpoint(self, path: Path, eval_metrics: dict[str, Any] | None = None) -> Path:
         payload = {
@@ -286,10 +322,11 @@ class CoupledPPOTrainer:
         if run_baseline_check:
             baseline = _evaluate_coupled_cascade_baseline(self.env_cfg, eval_cases)
             print(
-                f"[Baseline Coupled-Cascade+Imp] 10-case dual-window: "
+                f"[Baseline Coupled-Cascade+Imp] {len(eval_cases)}-case dual-window: "
                 f"catch={baseline['catch_rate']*100:5.1f}% | safe={baseline['safe_rate']*100:5.1f}% "
                 f"(term={baseline['term_safe_rate']*100:4.0f}%, app={baseline['app_safe_rate']*100:4.0f}%) "
-                f"| mean_peak={baseline['mean_peak_force_kN']:5.1f} kN | max={baseline['max_peak_force_kN']:5.1f} kN"
+                f"| mean_peak={baseline['mean_peak_force_kN']:5.1f} kN "
+                f"| P95={baseline['p95_peak_force_kN']:5.1f} kN | max={baseline['max_peak_force_kN']:5.1f} kN"
             )
 
         vec_env = make_coupled_vec_env(self.env_cfg, num_envs=cfg.num_envs, base_seed=cfg.seed)
@@ -461,6 +498,7 @@ class CoupledPPOTrainer:
                     "eval_term_safe_rate": float("nan"),
                     "eval_app_safe_rate": float("nan"),
                     "eval_mean_peak_force_kN": float("nan"),
+                    "eval_p95_peak_force_kN": float("nan"),
                 }
 
                 do_eval = (update == 1) or (update % cfg.eval_every_updates == 0) or (update == num_updates)
@@ -473,11 +511,15 @@ class CoupledPPOTrainer:
                     row["eval_term_safe_rate"] = eval_m["eval_term_safe_rate"]
                     row["eval_app_safe_rate"] = eval_m["eval_app_safe_rate"]
                     row["eval_mean_peak_force_kN"] = eval_m["eval_mean_peak_force_kN"]
+                    row["eval_p95_peak_force_kN"] = eval_m["eval_p95_peak_force_kN"]
 
+                    # Select best by overall safety, worst-window balance, catch rate, and blended mean+P95 force
+                    force_obj = 0.6 * eval_m["eval_mean_peak_force_kN"] + 0.4 * eval_m["eval_p95_peak_force_kN"]
                     score = (
                         eval_m["eval_safe_rate"],
+                        min(eval_m["eval_term_safe_rate"], eval_m["eval_app_safe_rate"]),
                         eval_m["eval_catch_rate"],
-                        -eval_m["eval_mean_peak_force_kN"],
+                        -force_obj,
                         eval_m["eval_mean_return"],
                     )
                     is_best = score > self.best_score
@@ -489,7 +531,8 @@ class CoupledPPOTrainer:
                         f"Train safe={row['train_safe_rate']*100:4.0f}% peak={row['train_mean_peak_force_kN']:5.1f} "
                         f"| Eval safe={eval_m['eval_safe_rate']*100:5.1f}% "
                         f"(T={eval_m['eval_term_safe_rate']*100:3.0f}% A={eval_m['eval_app_safe_rate']*100:3.0f}%) "
-                        f"peak={eval_m['eval_mean_peak_force_kN']:5.1f} kN | vf={row['vf_loss']:.3f} ent={row['entropy']:.2f}"
+                        f"mean={eval_m['eval_mean_peak_force_kN']:5.1f} P95={eval_m['eval_p95_peak_force_kN']:5.1f} kN "
+                        f"| vf={row['vf_loss']:.3f} ent={row['entropy']:.2f}"
                         + ("  <-- BEST" if is_best else "")
                     )
                 else:
@@ -517,9 +560,10 @@ class CoupledPPOTrainer:
                 "baseline_coupled_cascade": baseline,
                 "best_eval_score": {
                     "safe_rate": self.best_score[0],
-                    "catch_rate": self.best_score[1],
-                    "mean_peak_force_kN": -self.best_score[2],
-                    "mean_return": self.best_score[3],
+                    "min_window_safe_rate": self.best_score[1],
+                    "catch_rate": self.best_score[2],
+                    "blended_peak_force_kN": -self.best_score[3],
+                    "mean_return": self.best_score[4],
                 },
             }
             (self.save_dir / "training_summary.json").write_text(

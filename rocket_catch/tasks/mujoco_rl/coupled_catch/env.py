@@ -91,7 +91,7 @@ def sample_coupled_ic(
     dr_scale: float = 1.0,
     open_angle_deg: float = 14.0,
     approach_open_angle_deg: float = 22.0,
-    train_approach_max_z: float | None = 6.5,
+    train_approach_max_z: float | None = None,
 ) -> tuple[CatchInitialCondition, str]:
     """Sample an IC from terminal, approach, or 50/50 mixed dual window."""
     if window_mode == "terminal":
@@ -160,7 +160,7 @@ class CoupledCatchEnv:
             open_angle_deg=self.cfg.open_angle_deg,
             nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
             corridor_clearance_deg=self.cfg.corridor_clearance_deg,
-            close_trigger_clearance_m=max(self.cfg.close_trigger_clearance_m, 1.90),
+            close_trigger_clearance_m=self.cfg.close_trigger_clearance_m,
         )
 
         # Pre-cache joint addresses for fast stepping
@@ -281,6 +281,7 @@ class CoupledCatchEnv:
                 dr_scale=scale,
                 open_angle_deg=self.cfg.open_angle_deg,
                 approach_open_angle_deg=self.cfg.approach_open_angle_deg,
+                train_approach_max_z=self.cfg.train_approach_max_z,
             )
         else:
             self._window_tag = "approach" if ic.pin_clearance_z > 3.0 else "terminal"
@@ -289,7 +290,7 @@ class CoupledCatchEnv:
             open_angle_deg=ic.open_angle_deg,
             nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
             corridor_clearance_deg=self.cfg.corridor_clearance_deg,
-            close_trigger_clearance_m=max(self.cfg.close_trigger_clearance_m, 1.90),
+            close_trigger_clearance_m=self.cfg.close_trigger_clearance_m,
         )
         set_initial_3d_capture_state(self.model, self.data, self.params, ic)
         self.arm_ctrl.reset()
@@ -299,7 +300,10 @@ class CoupledCatchEnv:
         self._t_now = 0.0
         self._t_close_start = None
         self._step_idx = 0
-        self._ep_horizon_s = float(self.cfg.episode_duration_s if episode_duration_s is None else episode_duration_s)
+        default_dur = (
+            self.cfg.approach_duration_s if self._window_tag == "approach" else self.cfg.terminal_duration_s
+        )
+        self._ep_horizon_s = float(default_dur if episode_duration_s is None else episode_duration_s)
         self._prev_arm_act[:] = 0.0
         self._filt_arm_act[:] = 0.0
         self._filt_rock_res[:] = 0.0
@@ -336,7 +340,7 @@ class CoupledCatchEnv:
 
         arm_a = self._filt_arm_act.copy()
         if self._t_close_start is None:
-            arm_a[4:6] = 0.0
+            arm_a[:] = 0.0
         k_d, b_d, bias = decode_vic_action(arm_a, self.cfg.action_map)
         self.arm_ctrl.set_impedance(k_d, b_d, bias)
 
@@ -405,6 +409,7 @@ class CoupledCatchEnv:
             engine_cutoff=self.rocket_act.cutoff_time is not None,
             arm_q=next_state["arm_q"],
             fn_pin_pair=next_state["contact_fn_pin"],
+            closing_active=self._t_close_start is not None,
         )
 
         # Horizon check uses active episode duration (allows 4.0s terminal / 8.0s approach eval)
