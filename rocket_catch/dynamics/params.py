@@ -37,10 +37,10 @@ class RocketParams:
     """Engine skirt bottom z-coordinate in booster body frame (m)."""
     hull_z_top: float = 14.0
     """Interstage top z-coordinate in booster body frame (m)."""
-    pin_overhang: float = 0.62
-    """Radial protrusion of each stubby B12 catch pin beyond hull radius R (m, ~15% of diameter)."""
-    pin_radius: float = 0.22
-    """Stubby forged-steel cylindrical catch pin radius (m)."""
+    pin_overhang: float = 0.64
+    """Exact total radial protrusion of each B12 catch pin beyond hull radius R (m, including tip)."""
+    pin_radius: float = 0.19
+    """Stubby forged-steel cylindrical catch pin collision radius (m)."""
     nominal_x: float = 7.5
     """Nominal horizontal capture center x relative to tower hinges (m)."""
     nominal_y: float = 0.0

@@ -27,7 +27,7 @@ class CoupledCatchEnvCfg:
     approach_open_angle_deg: float = 22.0
     """Wide-open waiting angle (deg) during high-altitude approach (±3.5 m clearance)."""
     close_duration_s: float = 1.05
-    corridor_clearance_deg: float = 0.80
+    corridor_clearance_deg: float = 0.75
     close_trigger_clearance_m: float = 1.75
     """Pin altitude clearance (m) below which arms initiate dual-gated quintic closing."""
     dr_scale: float = 1.0
@@ -40,7 +40,7 @@ class CoupledCatchEnvCfg:
     rocket_residual_lpf_alpha: float = 0.45
     rocket_effort_weight: float = 0.04
     approach_track_weight: float = 0.18
-    action_map: ActionMappingCfg = field(default_factory=ActionMappingCfg)
+    action_map: ActionMappingCfg = field(default_factory=lambda: ActionMappingCfg(gap_max_rad=0.018))
     rewards: RewardWeightsCfg = field(default_factory=RewardWeightsCfg)
     rocket_cascade: RocketCascadeCfg = field(default_factory=RocketCascadeCfg)
 

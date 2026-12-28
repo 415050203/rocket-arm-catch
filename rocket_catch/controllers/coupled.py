@@ -152,7 +152,7 @@ class CoupledCatchController(ControllerBase):
             self.base_trajectory = QuinticCloseTrajectory.from_degrees(
                 open_angle_deg=init_open_deg,
                 nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
-                corridor_clearance_deg=0.80,
+                corridor_clearance_deg=0.75,
                 duration_s=1.05,
             )
 

@@ -315,53 +315,113 @@
       <inertial pos="0 0 0" mass="30.000000"
                 diaginertia="1600.000000 1600.000000 120.000000"/>
 
-      <geom name="rocket_hull_col" type="cylinder" pos="0 0 1.000000" size="2.000000 13.000000"
+      <!-- Cylindrical stainless-steel booster barrel (stops below vented hot-stage ring) -->
+      <geom name="rocket_hull_col" type="cylinder" pos="0 0 0.325000" size="2.000000 12.325000"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="0.3 0.005 0.0001" solref="-116.54 -5.03714" solimp="0.0721 0.4554 0.1026 0.5 2"
-            rgba="0.89 0.91 0.94 1"/>
+            rgba="0.82 0.85 0.89 1"/>
 
-      <!-- SpaceX Super Heavy B12-style stubby forged-steel catch pins (180 deg apart, just below grid fins) -->
+      <!-- Smooth invisible collision proxies matching exact B12 catch-pin envelope (outer tip = R + pin_overhang) -->
       <geom name="rocket_pin_pos_y" type="capsule"
-            fromto="0 1.920000 10.800000  0 2.620000 10.800000" size="0.220000"
+            fromto="0 1.960000 10.800000  0 2.450000 10.800000" size="0.190000"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="0.3 0.005 0.0001" solref="-203.945 -8.815" solimp="0.0721 0.4554 0.1026 0.5 2"
-            rgba="0.90 0.48 0.14 1"/>
+            rgba="0 0 0 0"/>
       <geom name="rocket_pin_neg_y" type="capsule"
-            fromto="0 -1.920000 10.800000  0 -2.620000 10.800000" size="0.220000"
+            fromto="0 -1.960000 10.800000  0 -2.450000 10.800000" size="0.190000"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="0.3 0.005 0.0001" solref="-203.945 -8.815" solimp="0.0721 0.4554 0.1026 0.5 2"
-            rgba="0.90 0.48 0.14 1"/>
+            rgba="0 0 0 0"/>
 
-      <!-- Structural load-ring reinforcement & flush B12 aerodynamic thermal fairings -->
-      <geom name="catch_ring_frame" type="cylinder" pos="0 0 10.8000" size="2.0300 0.34"
-            contype="0" conaffinity="0" rgba="0.22 0.24 0.28 1"/>
-      <geom name="pin_fairing_pos" type="box" pos="0 2.0400 10.9800" size="0.34 0.18 0.38"
-            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_fairing_neg" type="box" pos="0 -2.0400 10.9800" size="0.34 0.18 0.38"
-            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_aero_wedge_pos" type="box" pos="0 2.0200 11.4200" euler="0.42 0 0"
-            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_aero_wedge_neg" type="box" pos="0 -2.0200 11.4200" euler="-0.42 0 0"
-            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
+      <!-- Structural upper load ring at catch-pin plane -->
+      <geom name="catch_ring_frame" type="cylinder" pos="0 0 10.8000" size="2.0250 0.30"
+            contype="0" conaffinity="0" rgba="0.24 0.27 0.32 1"/>
 
-      <geom name="interstage_ring" type="cylinder" pos="0 0 13.1500" size="2.0250 0.90"
-            contype="0" conaffinity="0" rgba="0.15 0.17 0.21 1"/>
-      <geom name="fuselage_stripe" type="cylinder" pos="0 0 7.6000" size="2.0150 0.45"
-            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
-      <geom name="orientation_bar" type="box" pos="2.0300 0 4.8000" size="0.04 0.22 2.2"
-            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
+      <!-- SpaceX Super Heavy B12 forged-steel catch pins, retaining collars, bearing shoes & vertical chine fairings -->
+      <geom name="pin_chine_main_pos" type="box" pos="0 1.9900 10.3000" size="0.30 0.09 1.45" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_chine_upper_pos" type="box" pos="0 1.9700 11.8000" euler="0.1800 0 0" size="0.26 0.08 0.52" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_chine_lower_pos" type="box" pos="0 1.9500 8.5000" euler="-0.2000 0 0" size="0.24 0.08 0.55" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_boss_pos" type="cylinder" fromto="0 1.9400 10.8000  0 2.1300 10.8000" size="0.21" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_gusset_top_pos" type="box" pos="0 2.1700 11.0200" euler="0.6200 0 0" size="0.15 0.06 0.24" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_shank_pos" type="cylinder" fromto="0 2.0800 10.8000  0 2.5200 10.8000" size="0.148" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_retainer_lip_pos" type="cylinder" fromto="0 2.4950 10.8000  0 2.5750 10.8000" size="0.190" contype="0" conaffinity="0" rgba="0.76 0.80 0.85 1"/>
+      <geom name="pin_ball_head_pos" type="sphere" pos="0 2.5300 10.8000" size="0.115" contype="0" conaffinity="0" rgba="0.24 0.27 0.32 1"/>
+      <geom name="pin_bearing_shoe_pos" type="box" pos="0 2.3100 10.6420" size="0.14 0.16 0.032" contype="0" conaffinity="0" rgba="0.70 0.52 0.24 1"/>
+      <geom name="pin_top_hood_pos" type="box" pos="0 2.2800 10.9650" euler="0.2800 0 0" size="0.16 0.18 0.045" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_chine_main_neg" type="box" pos="0 -1.9900 10.3000" size="0.30 0.09 1.45" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_chine_upper_neg" type="box" pos="0 -1.9700 11.8000" euler="-0.1800 0 0" size="0.26 0.08 0.52" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_chine_lower_neg" type="box" pos="0 -1.9500 8.5000" euler="0.2000 0 0" size="0.24 0.08 0.55" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
+      <geom name="pin_boss_neg" type="cylinder" fromto="0 -1.9400 10.8000  0 -2.1300 10.8000" size="0.21" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_gusset_top_neg" type="box" pos="0 -2.1700 11.0200" euler="-0.6200 0 0" size="0.15 0.06 0.24" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_shank_neg" type="cylinder" fromto="0 -2.0800 10.8000  0 -2.5200 10.8000" size="0.148" contype="0" conaffinity="0" rgba="0.34 0.38 0.44 1"/>
+      <geom name="pin_retainer_lip_neg" type="cylinder" fromto="0 -2.4950 10.8000  0 -2.5750 10.8000" size="0.190" contype="0" conaffinity="0" rgba="0.76 0.80 0.85 1"/>
+      <geom name="pin_ball_head_neg" type="sphere" pos="0 -2.5300 10.8000" size="0.115" contype="0" conaffinity="0" rgba="0.24 0.27 0.32 1"/>
+      <geom name="pin_bearing_shoe_neg" type="box" pos="0 -2.3100 10.6420" size="0.14 0.16 0.032" contype="0" conaffinity="0" rgba="0.70 0.52 0.24 1"/>
+      <geom name="pin_top_hood_neg" type="box" pos="0 -2.2800 10.9650" euler="-0.2800 0 0" size="0.16 0.18 0.045" contype="0" conaffinity="0" rgba="0.20 0.22 0.26 1"/>
 
-      <geom name="gridfin_1" type="box" pos="1.8028 1.8028 12.1500"
-            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_2" type="box" pos="-1.8028 1.8028 12.1500"
-            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_3" type="box" pos="-1.8028 -1.8028 12.1500"
-            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_4" type="box" pos="1.8028 -1.8028 12.1500"
-            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+      <!-- Vented hot-staging ring -->
+      <geom name="hotstage_core" type="cylinder" pos="0 0 13.3000" size="1.8800 0.68" contype="0" conaffinity="0" rgba="0.11 0.12 0.15 1"/>
+      <geom name="hotstage_rim_top" type="cylinder" pos="0 0 13.9200" size="2.0300 0.10" contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>
+      <geom name="hotstage_rim_bot" type="cylinder" pos="0 0 12.6800" size="2.0300 0.12" contype="0" conaffinity="0" rgba="0.30 0.33 0.38 1"/>
+      <geom name="hotstage_strut_0" type="box" pos="1.9900 0.0000 13.3000" euler="0 0 0.0000" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_1" type="box" pos="1.7234 0.9950 13.3000" euler="0 0 0.5236" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_2" type="box" pos="0.9950 1.7234 13.3000" euler="0 0 1.0472" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_3" type="box" pos="0.0000 1.9900 13.3000" euler="0 0 1.5708" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_4" type="box" pos="-0.9950 1.7234 13.3000" euler="0 0 2.0944" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_5" type="box" pos="-1.7234 0.9950 13.3000" euler="0 0 2.6180" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_6" type="box" pos="-1.9900 0.0000 13.3000" euler="0 0 3.1416" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_7" type="box" pos="-1.7234 -0.9950 13.3000" euler="0 0 3.6652" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_8" type="box" pos="-0.9950 -1.7234 13.3000" euler="0 0 4.1888" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_9" type="box" pos="-0.0000 -1.9900 13.3000" euler="0 0 4.7124" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_10" type="box" pos="0.9950 -1.7234 13.3000" euler="0 0 5.2360" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
+      <geom name="hotstage_strut_11" type="box" pos="1.7234 -0.9950 13.3000" euler="0 0 5.7596" size="0.06 0.07 0.56" contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>
 
-      <geom name="engine_skirt" type="cylinder" pos="0 0 -12.5500" size="1.8400 0.55"
-            contype="0" conaffinity="0" rgba="0.20 0.22 0.25 1"/>
+      <!-- High-visibility orientation stripe for 3D roll tracking -->
+      <geom name="fuselage_stripe" type="cylinder" pos="0 0 7.2000" size="2.0120 0.36"
+            contype="0" conaffinity="0" rgba="0.72 0.16 0.16 1"/>
+      <geom name="orientation_bar" type="box" pos="2.0250 0 4.4000" size="0.035 0.18 2.0"
+            contype="0" conaffinity="0" rgba="0.72 0.16 0.16 1"/>
+
+      <!-- 4 open-lattice waffle steel grid fins immediately above catch-pin plane -->
+      <geom name="gridfin_1_hub" type="cylinder" fromto="1.3294 1.3294 11.8500 1.5556 1.5556 11.8500" size="0.22" contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="gridfin_1_root" type="box" pos="1.5274 1.5274 11.8500" euler="0 0 0.7854" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_tip" type="box" pos="2.3617 2.3617 11.8500" euler="0 0 0.7854" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_side_p" type="box" pos="1.6193 2.2698 11.8500" euler="0 0 0.7854" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_side_n" type="box" pos="2.2698 1.6193 11.8500" euler="0 0 0.7854" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_rad_0" type="box" pos="2.0551 1.8340 11.8500" euler="0 0 0.7854" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_rad_1" type="box" pos="1.8340 2.0551 11.8500" euler="0 0 0.7854" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_tr_0" type="box" pos="1.8027 1.8027 11.8500" euler="0 0 0.7854" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_1_tr_1" type="box" pos="2.0864 2.0864 11.8500" euler="0 0 0.7854" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_hub" type="cylinder" fromto="-1.3294 1.3294 11.8500 -1.5556 1.5556 11.8500" size="0.22" contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="gridfin_2_root" type="box" pos="-1.5274 1.5274 11.8500" euler="0 0 2.3562" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_tip" type="box" pos="-2.3617 2.3617 11.8500" euler="0 0 2.3562" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_side_p" type="box" pos="-2.2698 1.6193 11.8500" euler="0 0 2.3562" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_side_n" type="box" pos="-1.6193 2.2698 11.8500" euler="0 0 2.3562" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_rad_0" type="box" pos="-1.8340 2.0551 11.8500" euler="0 0 2.3562" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_rad_1" type="box" pos="-2.0551 1.8340 11.8500" euler="0 0 2.3562" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_tr_0" type="box" pos="-1.8027 1.8027 11.8500" euler="0 0 2.3562" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_2_tr_1" type="box" pos="-2.0864 2.0864 11.8500" euler="0 0 2.3562" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_hub" type="cylinder" fromto="-1.3294 -1.3294 11.8500 -1.5556 -1.5556 11.8500" size="0.22" contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="gridfin_3_root" type="box" pos="-1.5274 -1.5274 11.8500" euler="0 0 -2.3562" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_tip" type="box" pos="-2.3617 -2.3617 11.8500" euler="0 0 -2.3562" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_side_p" type="box" pos="-1.6193 -2.2698 11.8500" euler="0 0 -2.3562" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_side_n" type="box" pos="-2.2698 -1.6193 11.8500" euler="0 0 -2.3562" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_rad_0" type="box" pos="-2.0551 -1.8340 11.8500" euler="0 0 -2.3562" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_rad_1" type="box" pos="-1.8340 -2.0551 11.8500" euler="0 0 -2.3562" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_tr_0" type="box" pos="-1.8027 -1.8027 11.8500" euler="0 0 -2.3562" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_3_tr_1" type="box" pos="-2.0864 -2.0864 11.8500" euler="0 0 -2.3562" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_hub" type="cylinder" fromto="1.3294 -1.3294 11.8500 1.5556 -1.5556 11.8500" size="0.22" contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="gridfin_4_root" type="box" pos="1.5274 -1.5274 11.8500" euler="0 0 -0.7854" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_tip" type="box" pos="2.3617 -2.3617 11.8500" euler="0 0 -0.7854" size="0.0420 0.4600 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_side_p" type="box" pos="2.2698 -1.6193 11.8500" euler="0 0 -0.7854" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_side_n" type="box" pos="1.6193 -2.2698 11.8500" euler="0 0 -0.7854" size="0.5900 0.0420 0.1300" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_rad_0" type="box" pos="1.8340 -2.0551 11.8500" euler="0 0 -0.7854" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_rad_1" type="box" pos="2.0551 -1.8340 11.8500" euler="0 0 -0.7854" size="0.5900 0.0240 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_tr_0" type="box" pos="1.8027 -1.8027 11.8500" euler="0 0 -0.7854" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+      <geom name="gridfin_4_tr_1" type="box" pos="2.0864 -2.0864 11.8500" euler="0 0 -0.7854" size="0.0240 0.4600 0.1144" contype="0" conaffinity="0" rgba="0.26 0.29 0.34 1"/>
+
+      <geom name="engine_skirt" type="cylinder" pos="0 0 -12.5500" size="1.8800 0.55"
+            contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
       <geom name="engine_nozzle" type="cylinder" pos="0 0 -13.5500" size="0.68 0.72"
             contype="0" conaffinity="0" rgba="0.12 0.13 0.15 1"/>
       <geom name="rocket_plume" type="capsule" fromto="0 0 -14.3000 0 0 -18.8000"

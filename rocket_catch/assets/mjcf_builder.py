@@ -13,13 +13,14 @@ Unifies:
 
 from __future__ import annotations
 
+import math
 from typing import Literal
 
 from rocket_catch.dynamics.fsm import (
     compute_efsm_joint_stiffnesses,
     compute_trapezoidal_fsm_params,
 )
-from rocket_catch.dynamics.params import SystemParams, TrussCatch3DParams
+from rocket_catch.dynamics.params import RocketParams, SystemParams, TrussCatch3DParams
 
 
 def _fmt(vals: tuple[float, ...]) -> str:
@@ -197,6 +198,146 @@ def _build_arm_segments_xml(
     return "\n".join(lines)
 
 
+def _build_gridfin_waffle_xml(idx: int, angle_rad: float, radius: float, z_fin: float) -> str:
+    """Build an open-lattice titanium/steel waffle grid fin + hull actuator housing."""
+    ca = math.cos(angle_rad)
+    sa = math.sin(angle_rad)
+    fin_len = 1.18
+    fin_w = 0.92
+    bar_t = 0.042
+    fin_h = 0.13
+    col_fin = "0.26 0.29 0.34 1"
+    col_hub = "0.18 0.20 0.24 1"
+
+    def _pt(r_local: float, t_local: float, dz: float = 0.0) -> str:
+        x = r_local * ca - t_local * sa
+        y = r_local * sa + t_local * ca
+        return f"{x:.4f} {y:.4f} {z_fin + dz:.4f}"
+
+    r0 = radius + 0.16
+    r1 = r0 + fin_len
+    hw = 0.5 * fin_w
+    lines: list[str] = []
+    # Cylindrical actuator pivot housing embedded on the booster wall
+    lines.append(
+        f'      <geom name="gridfin_{idx}_hub" type="cylinder" '
+        f'fromto="{_pt(radius - 0.12, 0.0)} {_pt(r0 + 0.04, 0.0)}" size="0.22" '
+        f'contype="0" conaffinity="0" rgba="{col_hub}"/>'
+    )
+    # Outer perimeter frame (root, tip, +side, -side)
+    lines.append(
+        f'      <geom name="gridfin_{idx}_root" type="box" pos="{_pt(r0, 0.0)}" '
+        f'euler="0 0 {angle_rad:.4f}" size="{bar_t:.4f} {hw:.4f} {fin_h:.4f}" '
+        f'contype="0" conaffinity="0" rgba="{col_fin}"/>'
+    )
+    lines.append(
+        f'      <geom name="gridfin_{idx}_tip" type="box" pos="{_pt(r1, 0.0)}" '
+        f'euler="0 0 {angle_rad:.4f}" size="{bar_t:.4f} {hw:.4f} {fin_h:.4f}" '
+        f'contype="0" conaffinity="0" rgba="{col_fin}"/>'
+    )
+    for sgn, tag in ((1.0, "p"), (-1.0, "n")):
+        lines.append(
+            f'      <geom name="gridfin_{idx}_side_{tag}" type="box" pos="{_pt(0.5*(r0+r1), sgn*hw)}" '
+            f'euler="0 0 {angle_rad:.4f}" size="{0.5*fin_len:.4f} {bar_t:.4f} {fin_h:.4f}" '
+            f'contype="0" conaffinity="0" rgba="{col_fin}"/>'
+        )
+    # Internal waffle ribs (2 radial + 2 transverse)
+    for k, frac in enumerate((-0.34, 0.34)):
+        lines.append(
+            f'      <geom name="gridfin_{idx}_rad_{k}" type="box" pos="{_pt(0.5*(r0+r1), frac*hw)}" '
+            f'euler="0 0 {angle_rad:.4f}" size="{0.5*fin_len:.4f} {0.024:.4f} {fin_h*0.88:.4f}" '
+            f'contype="0" conaffinity="0" rgba="{col_fin}"/>'
+        )
+    for k, frac in enumerate((0.33, 0.67)):
+        lines.append(
+            f'      <geom name="gridfin_{idx}_tr_{k}" type="box" pos="{_pt(r0 + frac*fin_len, 0.0)}" '
+            f'euler="0 0 {angle_rad:.4f}" size="{0.024:.4f} {hw:.4f} {fin_h*0.88:.4f}" '
+            f'contype="0" conaffinity="0" rgba="{col_fin}"/>'
+        )
+    return "\n".join(lines)
+
+
+def _build_b12_pin_assembly_xml(side_tag: str, sign_y: float, r: RocketParams, z_pin: float, z_fin: float) -> str:
+    """Build detailed SpaceX Super Heavy B12 forged-steel catch pin + tapered chine fairing visuals."""
+    R = r.radius
+    y_tip = R + r.pin_overhang  # exact outer extent (2.60 m, cleanly inside 2.705 m rail outer edge)
+    y_shank_end = y_tip - 0.12  # 2.48 m
+    y_collar = y_tip - 0.10     # 2.50 m
+    y_ball = y_tip - 0.11       # 2.49 m (sphere r=0.11 -> reaches 2.60 m exactly)
+
+    col_chine = "0.20 0.22 0.26 1"
+    col_steel_dark = "0.34 0.38 0.44 1"
+    col_steel_bright = "0.76 0.80 0.85 1"
+    col_bronze = "0.70 0.52 0.24 1"
+
+    s = sign_y
+    lines = [
+        # 1. Tall vertical tapered aerodynamic chine fairing (outer face 2.08 m < 2.105 m rail inner edge -> zero clipping)
+        f'      <geom name="pin_chine_main_{side_tag}" type="box" '
+        f'pos="0 {s*(R - 0.01):.4f} {z_pin - 0.50:.4f}" size="0.30 0.09 1.45" '
+        f'contype="0" conaffinity="0" rgba="{col_chine}"/>',
+        f'      <geom name="pin_chine_upper_{side_tag}" type="box" '
+        f'pos="0 {s*(R - 0.03):.4f} {z_fin - 0.05:.4f}" euler="{s*0.18:.4f} 0 0" size="0.26 0.08 0.52" '
+        f'contype="0" conaffinity="0" rgba="{col_chine}"/>',
+        f'      <geom name="pin_chine_lower_{side_tag}" type="box" '
+        f'pos="0 {s*(R - 0.05):.4f} {z_pin - 2.30:.4f}" euler="{-s*0.20:.4f} 0 0" size="0.24 0.08 0.55" '
+        f'contype="0" conaffinity="0" rgba="{col_chine}"/>',
+        # 2. Reinforced bolted circular root boss & upper structural gusset
+        f'      <geom name="pin_boss_{side_tag}" type="cylinder" '
+        f'fromto="0 {s*(R - 0.06):.4f} {z_pin:.4f}  0 {s*(R + 0.13):.4f} {z_pin:.4f}" size="0.21" '
+        f'contype="0" conaffinity="0" rgba="{col_steel_dark}"/>',
+        f'      <geom name="pin_gusset_top_{side_tag}" type="box" '
+        f'pos="0 {s*(R + 0.17):.4f} {z_pin + 0.22:.4f}" euler="{s*0.62:.4f} 0 0" size="0.15 0.06 0.24" '
+        f'contype="0" conaffinity="0" rgba="{col_steel_dark}"/>',
+        # 3. Heavy forged-steel cylindrical catch trunnion shank
+        f'      <geom name="pin_shank_{side_tag}" type="cylinder" '
+        f'fromto="0 {s*(R + 0.08):.4f} {z_pin:.4f}  0 {s*y_shank_end:.4f} {z_pin:.4f}" size="0.148" '
+        f'contype="0" conaffinity="0" rgba="{col_steel_dark}"/>',
+        # 4. Machined bright-steel outer retaining collar / anti-slip shoulder lip (flush with pin_radius=0.19)
+        f'      <geom name="pin_retainer_lip_{side_tag}" type="cylinder" '
+        f'fromto="0 {s*(y_collar - 0.045):.4f} {z_pin:.4f}  0 {s*(y_collar + 0.035):.4f} {z_pin:.4f}" size="0.190" '
+        f'contype="0" conaffinity="0" rgba="{col_steel_bright}"/>',
+        # 5. Rounded dark-titanium ball-joint swivel end cap
+        f'      <geom name="pin_ball_head_{side_tag}" type="sphere" '
+        f'pos="0 {s*y_ball:.4f} {z_pin:.4f}" size="0.115" '
+        f'contype="0" conaffinity="0" rgba="0.24 0.27 0.32 1"/>',
+        # 6. Lower hardened bronze-steel flat bearing wear shoe (sits flush on catch arm rail at z_pin - pin_radius)
+        f'      <geom name="pin_bearing_shoe_{side_tag}" type="box" '
+        f'pos="0 {s*(R + 0.31):.4f} {z_pin - r.pin_radius + 0.032:.4f}" size="0.14 0.16 0.032" '
+        f'contype="0" conaffinity="0" rgba="{col_bronze}"/>',
+        # 7. Sloped upper aerodynamic thermal cap fairing shielding the catch pin top
+        f'      <geom name="pin_top_hood_{side_tag}" type="box" '
+        f'pos="0 {s*(R + 0.28):.4f} {z_pin + 0.165:.4f}" euler="{s*0.28:.4f} 0 0" size="0.16 0.18 0.045" '
+        f'contype="0" conaffinity="0" rgba="{col_chine}"/>',
+    ]
+    return "\n".join(lines)
+
+
+def _build_hotstage_ring_xml(r: RocketParams) -> str:
+    """Build SpaceX Super Heavy vented hot-staging ring at the top of the booster."""
+    z_top = r.hull_z_top
+    R = r.radius
+    lines = [
+        f'      <geom name="hotstage_core" type="cylinder" pos="0 0 {z_top - 0.70:.4f}" size="{R - 0.12:.4f} 0.68" '
+        f'contype="0" conaffinity="0" rgba="0.11 0.12 0.15 1"/>',
+        f'      <geom name="hotstage_rim_top" type="cylinder" pos="0 0 {z_top - 0.08:.4f}" size="{R + 0.03:.4f} 0.10" '
+        f'contype="0" conaffinity="0" rgba="0.34 0.37 0.42 1"/>',
+        f'      <geom name="hotstage_rim_bot" type="cylinder" pos="0 0 {z_top - 1.32:.4f}" size="{R + 0.03:.4f} 0.12" '
+        f'contype="0" conaffinity="0" rgba="0.30 0.33 0.38 1"/>',
+    ]
+    n_struts = 12
+    for k in range(n_struts):
+        ang = 2.0 * math.pi * k / n_struts
+        x = (R - 0.01) * math.cos(ang)
+        y = (R - 0.01) * math.sin(ang)
+        lines.append(
+            f'      <geom name="hotstage_strut_{k}" type="box" pos="{x:.4f} {y:.4f} {z_top - 0.70:.4f}" '
+            f'euler="0 0 {ang:.4f}" size="0.06 0.07 0.56" '
+            f'contype="0" conaffinity="0" rgba="0.38 0.41 0.46 1"/>'
+        )
+    return "\n".join(lines)
+
+
 def _build_rocket_3d_xml(params: SystemParams) -> str:
     r = params.rocket
     c = params.contact
@@ -206,64 +347,66 @@ def _build_rocket_3d_xml(params: SystemParams) -> str:
     fric_str = _fmt((c.friction_mu, 0.005, 0.0001))
 
     z_pin = r.com_below_pin
-    y_pin_in = r.radius - 0.08
-    y_pin_out = r.radius + r.pin_overhang
-    z_mid = 0.5 * (r.hull_z_bottom + r.hull_z_top)
-    half_h = 0.5 * (r.hull_z_top - r.hull_z_bottom)
-    z_fin = min(r.hull_z_top - 1.75, z_pin + 1.35)
+    # Exact capsule endpoints so outer tip = R + pin_overhang (accounting for capsule radius endcap)
+    y_pin_in = r.radius - 0.04
+    y_pin_out = max(r.radius + 0.10, r.radius + r.pin_overhang - r.pin_radius)
+    z_mid = 0.5 * (r.hull_z_bottom + (r.hull_z_top - 1.35))
+    half_h = 0.5 * ((r.hull_z_top - 1.35) - r.hull_z_bottom)
+    z_fin = min(r.hull_z_top - 1.95, z_pin + 1.05)
+
+    hotstage_xml = _build_hotstage_ring_xml(r)
+    pin_pos_vis = _build_b12_pin_assembly_xml("pos", +1.0, r, z_pin, z_fin)
+    pin_neg_vis = _build_b12_pin_assembly_xml("neg", -1.0, r, z_pin, z_fin)
+    gridfins_xml = "\n".join(
+        _build_gridfin_waffle_xml(i + 1, ang, r.radius, z_fin)
+        for i, ang in enumerate((0.25 * math.pi, 0.75 * math.pi, -0.75 * math.pi, -0.25 * math.pi))
+    )
 
     return f"""    <body name="rocket" pos="0 0 0">
       <freejoint name="rocket_free"/>
       <inertial pos="0 0 0" mass="{r.mass:.6f}"
                 diaginertia="{r.inertia_xy:.6f} {r.inertia_xy:.6f} {r.inertia_z:.6f}"/>
 
+      <!-- Cylindrical stainless-steel booster barrel (stops below vented hot-stage ring) -->
       <geom name="rocket_hull_col" type="cylinder" pos="0 0 {z_mid:.6f}" size="{r.radius:.6f} {half_h:.6f}"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="{fric_str}" solref="{solref_hull}" solimp="{solimp_str}"
-            rgba="0.89 0.91 0.94 1"/>
+            rgba="0.82 0.85 0.89 1"/>
 
-      <!-- SpaceX Super Heavy B12-style stubby forged-steel catch pins (180 deg apart, just below grid fins) -->
+      <!-- Smooth invisible collision proxies matching exact B12 catch-pin envelope (outer tip = R + pin_overhang) -->
       <geom name="rocket_pin_pos_y" type="capsule"
             fromto="0 {y_pin_in:.6f} {z_pin:.6f}  0 {y_pin_out:.6f} {z_pin:.6f}" size="{r.pin_radius:.6f}"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="{fric_str}" solref="{solref_pin}" solimp="{solimp_str}"
-            rgba="0.90 0.48 0.14 1"/>
+            rgba="0 0 0 0"/>
       <geom name="rocket_pin_neg_y" type="capsule"
             fromto="0 {-y_pin_in:.6f} {z_pin:.6f}  0 {-y_pin_out:.6f} {z_pin:.6f}" size="{r.pin_radius:.6f}"
             contype="1" conaffinity="2" condim="3" priority="1"
             friction="{fric_str}" solref="{solref_pin}" solimp="{solimp_str}"
-            rgba="0.90 0.48 0.14 1"/>
+            rgba="0 0 0 0"/>
 
-      <!-- Structural load-ring reinforcement & flush B12 aerodynamic thermal fairings -->
-      <geom name="catch_ring_frame" type="cylinder" pos="0 0 {z_pin:.4f}" size="{r.radius + 0.03:.4f} 0.34"
-            contype="0" conaffinity="0" rgba="0.22 0.24 0.28 1"/>
-      <geom name="pin_fairing_pos" type="box" pos="0 {r.radius + 0.04:.4f} {z_pin + 0.18:.4f}" size="0.34 0.18 0.38"
-            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_fairing_neg" type="box" pos="0 {-(r.radius + 0.04):.4f} {z_pin + 0.18:.4f}" size="0.34 0.18 0.38"
-            contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_aero_wedge_pos" type="box" pos="0 {r.radius + 0.02:.4f} {z_pin + 0.62:.4f}" euler="0.42 0 0"
-            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
-      <geom name="pin_aero_wedge_neg" type="box" pos="0 {-(r.radius + 0.02):.4f} {z_pin + 0.62:.4f}" euler="-0.42 0 0"
-            size="0.30 0.12 0.24" contype="0" conaffinity="0" rgba="0.17 0.19 0.23 1"/>
+      <!-- Structural upper load ring at catch-pin plane -->
+      <geom name="catch_ring_frame" type="cylinder" pos="0 0 {z_pin:.4f}" size="{r.radius + 0.025:.4f} 0.30"
+            contype="0" conaffinity="0" rgba="0.24 0.27 0.32 1"/>
 
-      <geom name="interstage_ring" type="cylinder" pos="0 0 {r.hull_z_top - 0.85:.4f}" size="{r.radius + 0.025:.4f} 0.90"
-            contype="0" conaffinity="0" rgba="0.15 0.17 0.21 1"/>
-      <geom name="fuselage_stripe" type="cylinder" pos="0 0 {z_pin - 3.2:.4f}" size="{r.radius + 0.015:.4f} 0.45"
-            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
-      <geom name="orientation_bar" type="box" pos="{r.radius + 0.03:.4f} 0 {z_pin - 6.0:.4f}" size="0.04 0.22 2.2"
-            contype="0" conaffinity="0" rgba="0.82 0.16 0.16 1"/>
+      <!-- SpaceX Super Heavy B12 forged-steel catch pins, retaining collars, bearing shoes & vertical chine fairings -->
+{pin_pos_vis}
+{pin_neg_vis}
 
-      <geom name="gridfin_1" type="box" pos="{0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
-            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_2" type="box" pos="{-0.707*(r.radius+0.55):.4f} {0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
-            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_3" type="box" pos="{-0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
-            euler="0 0 0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
-      <geom name="gridfin_4" type="box" pos="{0.707*(r.radius+0.55):.4f} {-0.707*(r.radius+0.55):.4f} {z_fin:.4f}"
-            euler="0 0 -0.7854" size="0.60 0.48 0.10" contype="0" conaffinity="0" rgba="0.25 0.27 0.30 1"/>
+      <!-- Vented hot-staging ring -->
+{hotstage_xml}
 
-      <geom name="engine_skirt" type="cylinder" pos="0 0 {r.hull_z_bottom - 0.55:.4f}" size="{r.radius * 0.92:.4f} 0.55"
-            contype="0" conaffinity="0" rgba="0.20 0.22 0.25 1"/>
+      <!-- High-visibility orientation stripe for 3D roll tracking -->
+      <geom name="fuselage_stripe" type="cylinder" pos="0 0 {z_pin - 3.6:.4f}" size="{r.radius + 0.012:.4f} 0.36"
+            contype="0" conaffinity="0" rgba="0.72 0.16 0.16 1"/>
+      <geom name="orientation_bar" type="box" pos="{r.radius + 0.025:.4f} 0 {z_pin - 6.4:.4f}" size="0.035 0.18 2.0"
+            contype="0" conaffinity="0" rgba="0.72 0.16 0.16 1"/>
+
+      <!-- 4 open-lattice waffle steel grid fins immediately above catch-pin plane -->
+{gridfins_xml}
+
+      <geom name="engine_skirt" type="cylinder" pos="0 0 {r.hull_z_bottom - 0.55:.4f}" size="{r.radius * 0.94:.4f} 0.55"
+            contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
       <geom name="engine_nozzle" type="cylinder" pos="0 0 {r.hull_z_bottom - 1.55:.4f}" size="0.68 0.72"
             contype="0" conaffinity="0" rgba="0.12 0.13 0.15 1"/>
       <geom name="rocket_plume" type="capsule" fromto="0 0 {r.hull_z_bottom - 2.3:.4f} 0 0 {r.hull_z_bottom - 6.8:.4f}"

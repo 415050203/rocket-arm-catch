@@ -326,8 +326,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         rocket_omega_xyz=(0.05, -0.04, 0.06),
         open_angle_deg=22.0,
     )
-    best_coupled_key = "coupled_joint_ppo" if "coupled_joint_ppo" in ctrls else "coupled_arm_ppo"
-    best_coupled_lbl = "10-D 联合耦合 PPO" if best_coupled_key == "coupled_joint_ppo" else "箭控 TVC/RCS + 抱臂 PPO"
+    best_coupled_key = "coupled_joint_ppo" if "coupled_joint_ppo" in ctrls else "coupled_imp"
+    best_coupled_lbl = "10-D 联合耦合 PPO" if best_coupled_key == "coupled_joint_ppo" else "箭控 TVC/RCS + 抱臂柔顺阻抗"
 
     res_arm_only = run_catch_episode(assets, ctrls["arm_ppo"], traj, ic=app_ic, duration_s=8.0, model=model)
     res_coupled = run_catch_episode(
