@@ -42,7 +42,7 @@ class CoupledCatchController(ControllerBase):
         rocket_cfg: RocketCascadeCfg | None = None,
         coupled_corridor: bool = True,
         joint_checkpoint_path: str | Path | None = None,
-        close_trigger_clearance_m: float = 1.75,
+        close_trigger_clearance_m: float = 2.10,
         device: str = "cpu",
     ) -> None:
         super().__init__(params)
@@ -153,7 +153,7 @@ class CoupledCatchController(ControllerBase):
                 open_angle_deg=init_open_deg,
                 nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
                 corridor_clearance_deg=0.75,
-                close_trigger_clearance_m=max(self.close_trigger_clearance_m, 1.90),
+                close_trigger_clearance_m=self.close_trigger_clearance_m,
             )
 
         pin_pos = np.asarray(state["rocket_pin_pos"], dtype=float)
@@ -208,10 +208,10 @@ class CoupledCatchController(ControllerBase):
                 self._filt_rock_res = (1.0 - a_rock_alpha) * self._filt_rock_res + a_rock_alpha * act_10[6:10]
 
                 if isinstance(self.arm_ctrl, AdmittanceImpedanceController):
-                    # While wide-open waiting, suppress arm angle bias so arms never collide prematurely
+                    # While wide-open/pre-closing, hold crisp nominal arm impedance so pre-close never sags
                     arm_a = self._filt_arm_act.copy()
                     if not closing_active:
-                        arm_a[4:6] = 0.0
+                        arm_a[:] = 0.0
                     k_d, b_d, bias = decode_vic_action(arm_a, self.action_map)
                     self.arm_ctrl.set_impedance(k_d, b_d, bias)
 

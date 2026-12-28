@@ -8,6 +8,7 @@ from typing import Any, Iterator
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.distributions import Normal
 
 
@@ -155,12 +156,14 @@ class ActorCritic(nn.Module):
 
         if self.use_tanh_action:
             if action is None:
-                u = dist.rsample()
+                u = torch.clamp(dist.rsample(), -4.5, 4.5)
                 action = torch.tanh(u)
             else:
-                a_safe = torch.clamp(action, -1.0 + 1e-6, 1.0 - 1e-6)
-                u = torch.atanh(a_safe)
-            log_prob = dist.log_prob(u).sum(dim=-1) - torch.log(1.0 - action.pow(2) + 1e-6).sum(dim=-1)
+                a_safe = torch.clamp(action, -1.0 + 1e-5, 1.0 - 1e-5)
+                u = torch.clamp(torch.atanh(a_safe), -4.5, 4.5)
+            # Overflow-free exact Jacobian: log(1 - tanh(u)^2) = 2 * (log(2) - u - softplus(-2u))
+            log_det = 2.0 * (math.log(2.0) - u - F.softplus(-2.0 * u))
+            log_prob = dist.log_prob(u).sum(dim=-1) - log_det.sum(dim=-1)
             entropy = dist.entropy().sum(dim=-1)
             return action, log_prob, entropy, value
 

@@ -381,6 +381,18 @@ def run_catch_episode(
     arr["hull_max"] = np.maximum(arr["fn_hull_top"], arr["fn_hull_bot"])
 
     cutoff_t = rocket_act.cutoff_time if rocket_act is not None else thrust_model.cutoff_time
+    mg_kN = params.rocket.mass * abs(params.contact.gravity_z)
+    final_vel = np.asarray(arr["vel_xyz"][-1], dtype=float)
+    final_vz = float(final_vel[2])
+    final_speed = float(np.linalg.norm(final_vel))
+    # Strictly unified with RL evaluate_catch_success() (position, tilt, load, and settled velocity)
+    catch_ok = bool(
+        float(arr["pin_xyz"][-1, 2]) > 0.50
+        and float(arr["tilt_deg"][-1]) < 15.0
+        and float(arr["fz_total"][-1]) > 0.65 * mg_kN
+        and abs(final_vz) < 0.55
+        and final_speed < 1.25
+    )
     metrics = {
         "system": assets.name,
         "flexible": assets.flexible,
@@ -395,7 +407,9 @@ def run_catch_episode(
         "max_tilt_deg": float(np.max(arr["tilt_deg"])),
         "final_tilt_deg": float(arr["tilt_deg"][-1]),
         "final_pin_z_m": float(arr["pin_xyz"][-1, 2]),
-        "catch_success": bool(arr["pin_xyz"][-1, 2] > 0.5 and arr["tilt_deg"][-1] < 15.0 and arr["fz_total"][-1] > 200.0),
+        "final_vz_m_s": final_vz,
+        "final_speed_m_s": final_speed,
+        "catch_success": catch_ok,
     }
 
     arr["frames"] = rendered_frames

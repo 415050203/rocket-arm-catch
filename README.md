@@ -12,9 +12,9 @@
 | :--- | :--- | :--- |
 | **理论基准（QEM）** | 复现肖乃佳 (2011) 平面几何精确梁弱形式求积元求解器，通过悬臂梁纯弯成整圆解析算例（11 节点误差 $7.73\times 10^{-5}$），给出大变形静力与模态参考解 | 已完成并验证 |
 | **有限元跨库对标** | 集成 S355 实心矩形钢梁（$12\times 0.6\times 1.5\text{ m}$，$E=210\text{ GPa}$）扩展有限段模型（eFSM），对标协作基准仓库 `Rocket-Capture-Dynamics`（`research/model-method-comparison` 分支）Abaqus B31 FEM96 静力与前三阶模态基准 | 已完成并验证 |
-| **全三维 6-DOF 捕获模型** | 建立 26 m / 30 t 箭体（顶部对称圆柱承重挂耳、质心下置 10 m、末段悬停推力与落座关机）+ 双轴柔性 6 段变截面空间钢桁架抱臂 + 3D 重力与库仑摩擦（$\mu=0.30$），完成 Hunt-Crossley 接触标定与刚柔对比 | 已完成并验证 |
-| **三级柔顺控制 + PPO** | 实现 Level 1 根部 PD、Level 2 在线可调导纳/阻抗 + 柔性抑振、Level 3 50 Hz PPO 变阻抗 + 500 Hz 导纳内环双层控制器，及多进程并行 `SubprocVecEnv` 与自包含 PyTorch PPO 训练器 | 代码与冒烟验证已完成，待运行正式训练 |
-| **误差敏感性与捕获包络** | 实现 5 维单因素 3D 误差扫描（$\Delta y, \Delta x, v_y, v_z, \phi$）与配对并行蒙特卡洛打靶，自动输出对比图与安全捕获包络图 | 代码与冒烟验证已完成，待训后全量出图 |
+| **全三维 6-DOF 捕获模型（B12 顶构）** | 建立 26 m / 30 t 箭体（对齐星舰 Super Heavy B12：锻钢球铰挂销外伸 0.64 m + 防脱挡肩 + 青铜滑靴 + 纵长锥形整流脊 + 4 片镂空栅格舵 + 12 支柱热分离环，质心下置 10.8 m）+ 双轴柔性 6 段变截面空间钢桁架抱臂 + 3D 重力与摩擦（$\mu=0.30$） | 已完成并验证 |
+| **三级纯抱臂柔顺控制（Week 3–4 基线）** | 实现 Level 1 根部 PD、Level 2 导纳/阻抗、Level 3 50 Hz 6-D PPO 变阻抗 + 500 Hz 导纳内环双层控制器，与 5 维单因素扫描及 500 次配对蒙特卡洛包络评估 | 已完成（基线留档） |
+| **箭–塔 6-DOF 耦合控制与 10-D 联合 PPO（Week 5）** | 集成 6-DOF 火箭主发节流/±8° 二维 TVC/三轴 RCS 级联控姿 + 两段式低速液压抱臂合拢（`TwoStageMechazillaPlanner`）+ 33-D 观测 / 10-D 联合耦合 PPO（6-D 抱臂变阻抗 + 4-D 火箭残差），覆盖 1.2 m 终端窗与 6~10 m 高空大偏差进近双窗口配对评测（含 McNemar / Wilcoxon 显著性检验） | 代码与验证就绪，支持正式训练与续训 |
 
 ---
 
@@ -59,16 +59,31 @@ python -m benchmarks --suite rigid_vs_flex   # 3D 6-DOF 刚体臂 vs 柔性臂�
 python -m benchmarks --suite impedance       # Level 2 阻抗参数 (K_d, B_d, K_flex) 敏感性扫描
 ```
 
-### 3. 启动 PPO 变阻抗训练与训后全套评估
+### 3. Week 3–4：纯抱臂 6-D PPO 训练与评估
 
 ```powershell
-# 第一步：启动多进程并行 PPO 训练（默认 16 并行环境、150 updates / 360,000 步，自动保存 best_policy.pt 与训练曲线）
+# 启动 6-D 抱臂 PPO 训练（16 并行环境、360,000 步）
 python -m rocket_catch.tasks.mujoco_rl.ppo --num-envs 16 --total-steps 360000 --save-dir results/week3_rl
-# （也支持使用已注册命令：rocket-catch-train --num-envs 16 --total-steps 360000）
 
-# 第二步：训练完成后，一键生成三级控制对比图、3D 并排对比动图、单因素扫描图与 500 次蒙特卡洛包络图
-# （内部已自动设置单线程数学库与每进程模型/权重缓存，默认 --workers 8 稳定无崩溃）
+# 生成三级纯抱臂控制对比、单因素扫描与 500 次蒙特卡洛包络图
 python -m benchmarks --suite all_post_train --checkpoint results/week3_rl/best_policy.pt --n-trials 500 --workers 8
+```
+
+### 4. Week 5：箭–塔 10-D 联合耦合 PPO 正式训练与双窗口配对评测（主线推荐）
+
+```powershell
+# 1. 快速冒烟检查（自动写入 results/week5_coupled_smoke，不会覆盖正式目录）
+python -u -m rocket_catch.tasks.mujoco_rl.coupled_catch --smoke-test --skip-baseline
+
+# 2. 正式训练 10-D 联合耦合 PPO（双窗口 50/50 混合：终端 4.0 s / 进近 6~10 m 8.0 s，16 envs × 400 steps × 64 updates = 409,600 步）
+python -u -m rocket_catch.tasks.mujoco_rl.coupled_catch --num-envs 16 --rollout-steps 400 --total-steps 409600 --save-dir results/week5_coupled_rl
+# 支持断点续训：追加 --resume results/week5_coupled_rl/latest_policy.pt
+
+# 3. 训后双窗口配对蒙特卡洛评测（默认每窗口 200 组 × 2 窗口 × 5 控制器 = 2000 次 3D 仿真）
+# 自动输出图 8 / 图 9、逐 trial 明细 CSV（coupled_mc_trials.csv）与 McNemar / Wilcoxon 配对显著性检验
+python -u -m benchmarks --suite coupled --joint-checkpoint results/week5_coupled_rl/best_policy.pt --n-trials 200 --workers 8 --no-gif
+
+# 如需同时渲染 8 m 大偏差进近 3D 实景动图，去掉 --no-gif 即可
 ```
 
 ---

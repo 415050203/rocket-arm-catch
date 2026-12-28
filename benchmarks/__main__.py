@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="Arm PPO checkpoint path.")
     parser.add_argument("--joint-checkpoint", type=str, default="results/week5_coupled_rl/best_policy.pt", help="10-D Joint Coupled PPO checkpoint path.")
-    parser.add_argument("--n-trials", type=int, default=500, help="Trials per controller for 'monte_carlo'.")
+    parser.add_argument("--n-trials", type=int, default=None, help="Trials per controller (default: 500 for monte_carlo, 200 for coupled).")
     parser.add_argument("--workers", type=int, default=8, help="Parallel worker processes.")
     parser.add_argument("--quick", action="store_true", help="Fast smoke mode for 'sweep'.")
     parser.add_argument("--no-gif", action="store_true", help="Skip 3D GIF rendering in 'eval_ctrl'.")
@@ -85,10 +85,11 @@ def main(argv: list[str] | None = None) -> None:
         elif s == "monte_carlo":
             from benchmarks.monte_carlo_envelope import main as run_mc
 
+            n_mc = 500 if args.n_trials is None else args.n_trials
             run_mc(
                 [
                     "--n-trials",
-                    str(args.n_trials),
+                    str(n_mc),
                     "--checkpoint",
                     args.checkpoint,
                     "--workers",
@@ -98,13 +99,14 @@ def main(argv: list[str] | None = None) -> None:
         elif s == "coupled":
             from benchmarks.eval_coupled import main as run_coupled
 
+            n_cpl = 200 if args.n_trials is None else args.n_trials
             c_args = [
                 "--arm-ckpt",
                 args.checkpoint,
                 "--joint-ckpt",
                 args.joint_checkpoint,
                 "--n-trials",
-                str(args.n_trials),
+                str(n_cpl),
                 "--workers",
                 str(args.workers),
             ]

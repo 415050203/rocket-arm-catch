@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+import csv
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import binomtest, wilcoxon
 
 from benchmarks.eval_controllers import load_tuned_impedance_kwargs
 from rocket_catch.assets import get_system
@@ -125,6 +127,46 @@ def _eval_coupled_trial(args: tuple[str, int, float, CatchInitialCondition, str]
         "final_tilt_deg": float(m["final_tilt_deg"]),
         "caught": caught,
         "safe": safe,
+    }
+
+
+def _paired_significance(
+    rows_a: list[dict[str, Any]], rows_b: list[dict[str, Any]]
+) -> dict[str, float | int]:
+    """Compute exact paired McNemar (safe rate) and Wilcoxon (peak force/moment) tests."""
+    by_id_a = {int(r["trial_id"]): r for r in rows_a}
+    by_id_b = {int(r["trial_id"]): r for r in rows_b}
+    common = sorted(set(by_id_a) & set(by_id_b))
+    if not common:
+        return {}
+
+    sa = np.array([bool(by_id_a[i]["safe"]) for i in common], dtype=bool)
+    sb = np.array([bool(by_id_b[i]["safe"]) for i in common], dtype=bool)
+    n_a_only = int(np.sum(sa & (~sb)))
+    n_b_only = int(np.sum((~sa) & sb))
+    n_disc = n_a_only + n_b_only
+    p_mcnemar = float(binomtest(n_a_only, n_disc, 0.5).pvalue) if n_disc > 0 else 1.0
+
+    fa = np.array([float(by_id_a[i]["peak_force_kN"]) for i in common], dtype=float)
+    fb = np.array([float(by_id_b[i]["peak_force_kN"]) for i in common], dtype=float)
+    ma = np.array([float(by_id_a[i]["max_moment_kNm"]) for i in common], dtype=float)
+    mb = np.array([float(by_id_b[i]["max_moment_kNm"]) for i in common], dtype=float)
+
+    df = fa - fb
+    dm = ma - mb
+    p_force = float(wilcoxon(df, zero_method="wilcox").pvalue) if np.any(np.abs(df) > 1e-9) else 1.0
+    p_moment = float(wilcoxon(dm, zero_method="wilcox").pvalue) if np.any(np.abs(dm) > 1e-9) else 1.0
+
+    return {
+        "n_paired": len(common),
+        "safe_rate_diff_pct": float((np.mean(sa) - np.mean(sb)) * 100.0),
+        "mcnemar_a_only": n_a_only,
+        "mcnemar_b_only": n_b_only,
+        "mcnemar_p_value": p_mcnemar,
+        "mean_force_diff_kN": float(np.mean(df)),
+        "wilcoxon_force_p_value": p_force,
+        "mean_moment_diff_kNm": float(np.mean(dm)),
+        "wilcoxon_moment_p_value": p_moment,
     }
 
 
@@ -291,7 +333,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     parser = argparse.ArgumentParser(description="Week 5 Dual-Window Coupled Rocket + Arm Benchmark")
     parser.add_argument("--arm-ckpt", type=str, default="results/week3_rl/best_policy.pt")
     parser.add_argument("--joint-ckpt", type=str, default="results/week5_coupled_rl/best_policy.pt")
-    parser.add_argument("--n-trials", type=int, default=100, help="Paired trials per window per controller.")
+    parser.add_argument("--n-trials", type=int, default=200, help="Paired trials per window per controller.")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out-dir", type=str, default="results/week5_coupled")
@@ -381,18 +423,42 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         ) as ex:
             rows = list(ex.map(_eval_coupled_trial, tasks))
 
+    # Save per-trial paired results for exact statistical auditability
+    trials_csv = out_dir / "coupled_mc_trials.csv"
+    if rows:
+        with trials_csv.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"Saved per-trial paired CSV -> {trials_csv.resolve()}")
+
     summary: dict[str, dict[str, dict[str, float]]] = {"terminal": {}, "approach": {}}
+    paired_tests: dict[str, dict[str, dict[str, float | int]]] = {"terminal": {}, "approach": {}}
+    ref_ctrl = "coupled_joint_ppo" if "coupled_joint_ppo" in ctrl_names else "coupled_imp"
+
     for wkey in ("terminal", "approach"):
         print(f"\n=== Dual-Window MC Summary [{wkey}] (N={args.n_trials}) ===")
+        ref_rows = [r for r in rows if r["window"] == wkey and r["controller"] == ref_ctrl]
         for c in ctrl_names:
             sub = [r for r in rows if r["window"] == wkey and r["controller"] == c]
             s = _summarize(sub)
             summary[wkey][c] = s
+            note = " [pre-B12 ref]" if c in ("arm_ppo", "coupled_arm_ppo") else ""
             print(
                 f"  {c:18s} | catch={s['catch_rate']*100:5.1f}% | safe(<=600kN)={s['safe_rate']*100:5.1f}% "
                 f"| mean_F={s['mean_peak_force_kN']:5.1f} kN | P95_F={s['p95_peak_force_kN']:5.1f} kN "
-                f"| P95_M={s['p95_moment_kNm']:6.1f} kN·m"
+                f"| P95_M={s['p95_moment_kNm']:6.1f} kN·m{note}"
             )
+            if c != ref_ctrl:
+                st_pair = _paired_significance(ref_rows, sub)
+                paired_tests[wkey][f"{ref_ctrl}_vs_{c}"] = st_pair
+        if paired_tests[wkey]:
+            print(f"  -- Paired tests ({ref_ctrl} vs baselines, [{wkey}]) --")
+            for k_pair, pv in paired_tests[wkey].items():
+                print(
+                    f"    {k_pair:36s} | dSafe={pv['safe_rate_diff_pct']:+5.1f}% (McNemar p={pv['mcnemar_p_value']:.4g}) "
+                    f"| dF={pv['mean_force_diff_kN']:+6.1f} kN (Wilcoxon p={pv['wilcoxon_force_p_value']:.4g})"
+                )
 
     fig9_path = out_dir / "fig9_dual_window_monte_carlo.png"
     _plot_fig9_dual_window_mc(summary, fig9_path)
@@ -402,12 +468,15 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         "n_trials_per_window": args.n_trials,
         "seed": args.seed,
         "arm_ckpt": arm_ckpt,
+        "arm_ckpt_note": "Pre-B12 6-D arm-only checkpoint (cross-asset reference only on B12 geometry)." if arm_ckpt else None,
         "joint_ckpt": joint_ckpt,
+        "trials_csv": str(trials_csv.resolve()),
         "approach_showcase": {
             "arm_ppo": res_arm_only["metrics"],
             best_coupled_key: res_coupled["metrics"],
         },
         "dual_window_summary": summary,
+        "paired_significance": paired_tests,
     }
     json_path = out_dir / "coupled_benchmark_summary.json"
     json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

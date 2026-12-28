@@ -160,18 +160,18 @@ class RocketCascadeController:
         w = np.asarray(omega_b, dtype=float)
         m_req = self.k_att * e_q - self.k_rate * w + np.cross(w, self.inertia * w)
 
-        # Optional 4-D RL residual injection (stacked cleanly on top of Stage-C cascade)
+        # Optional 4-D RL residual injection (surgical authority stacked on Stage-C cascade)
         if residual is not None:
             res = np.clip(np.asarray(residual, dtype=float), -1.0, 1.0)
-            thrust_cmd = float(np.clip(thrust_cmd + res[0] * 85.0, act.min_thrust_kN, act.max_thrust_kN))
-            gx_cmd += float(res[1]) * math.radians(2.5)
-            gy_cmd += float(res[2]) * math.radians(2.5)
+            thrust_cmd = float(np.clip(thrust_cmd + res[0] * 55.0, act.min_thrust_kN, act.max_thrust_kN))
+            gx_cmd += float(res[1]) * math.radians(2.0)
+            gy_cmd += float(res[2]) * math.radians(2.0)
             g_mag2 = math.hypot(gx_cmd, gy_cmd)
             if g_mag2 > act.max_gimbal_rad:
                 s2 = act.max_gimbal_rad / g_mag2
                 gx_cmd *= s2
                 gy_cmd *= s2
-            m_req[2] += float(res[3]) * 60.0
+            m_req[2] += float(res[3]) * 50.0
 
         # Realized TVC engine moment -> exact RCS feed-forward compensation
         g_ang = math.hypot(gx_cmd, gy_cmd)
