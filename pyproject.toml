@@ -15,6 +15,7 @@ dependencies = [
 [project.scripts]
 rocket-catch = "rocket_catch.controllers.run:main"
 rocket-catch-train = "rocket_catch.tasks.mujoco_rl.ppo.train:main"
+rocket-catch-train-coupled = "rocket_catch.tasks.mujoco_rl.coupled_catch.train:main"
 
 [build-system]
 requires = ["setuptools>=68.0"]

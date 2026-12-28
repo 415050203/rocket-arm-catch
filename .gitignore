@@ -22,3 +22,4 @@ Thumbs.db
 
 # Temporary RL smoke-test outputs
 results/week3_rl_smoke/
+results/week5_coupled_smoke/

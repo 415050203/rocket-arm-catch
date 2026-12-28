@@ -19,6 +19,7 @@ from rocket_catch.controllers.utils import Logger
 from rocket_catch.dynamics.contact import extract_contact_wrenches, nominal_pin_touchdown_com_z
 from rocket_catch.dynamics.fsm import compute_arm_gravity_sag_qpos, compute_trapezoidal_fsm_params
 from rocket_catch.dynamics.params import SystemParams
+from rocket_catch.dynamics.rocket_actuators import RocketActuatorModel
 from rocket_catch.dynamics.thrust import HoverDescentThrustModel
 
 if TYPE_CHECKING:
@@ -192,8 +193,15 @@ def run_catch_episode(
     render_3d_every: int = 0,
     render_size: tuple[int, int] = (480, 380),
     model: mujoco.MjModel | None = None,
+    rocket_controller: object | None = None,
 ) -> dict[str, object]:
-    """Execute one full 3D 6-DOF catch episode using ``assets``, ``controller``, and ``trajectory``."""
+    """Execute one full 3D 6-DOF catch episode using ``assets``, ``controller``, and ``trajectory``.
+
+    When ``rocket_controller`` is provided (or ``controller`` exposes
+    ``compute_rocket_command``), switches the booster from the open-loop
+    :class:`HoverDescentThrustModel` to the full 6-DOF TVC + RCS
+    :class:`RocketActuatorModel`.
+    """
     params = assets.params
     ic = ic or CatchInitialCondition()
     model = model if model is not None else assets.load_model()
@@ -210,8 +218,18 @@ def run_catch_episode(
 
     set_initial_3d_capture_state(model, data, params, ic)
     controller.reset()
-    thrust_model = HoverDescentThrustModel(params.rocket, params.contact)
-    thrust_model.reset()
+
+    use_coupled_rocket = (rocket_controller is not None) or hasattr(controller, "compute_rocket_command")
+    if use_coupled_rocket:
+        rocket_act = RocketActuatorModel(params.rocket, params.contact, params.rocket_actuator)
+        rocket_act.reset()
+        if rocket_controller is not None and hasattr(rocket_controller, "reset"):
+            rocket_controller.reset()
+        thrust_model = None
+    else:
+        rocket_act = None
+        thrust_model = HoverDescentThrustModel(params.rocket, params.contact)
+        thrust_model.reset()
     logger = Logger()
 
     top_jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "top_root_drive")
@@ -230,7 +248,6 @@ def run_catch_episode(
     for i in range(n_steps + 1):
         t_now = i * dt
         cw = extract_contact_wrenches(model, data, params.arm)
-        thrust_kN = thrust_model.update(model, data, t_now, float(cw["top_fn_pin"] + cw["bot_fn_pin"]))
         st = get_rocket_6dof_state(model, data, params.rocket.com_below_pin)
 
         arm_q = np.array([data.qpos[model.jnt_qposadr[top_jid]], data.qpos[model.jnt_qposadr[bot_jid]]], dtype=float)
@@ -245,6 +262,14 @@ def run_catch_episode(
                         flex_q[s_idx, j_idx] = data.qpos[model.jnt_qposadr[jid]]
                         flex_qd[s_idx, j_idx] = data.qvel[model.jnt_dofadr[jid]]
 
+        pin_fn_tot = float(cw["top_fn_pin"] + cw["bot_fn_pin"])
+        engine_cutoff_flag = (
+            (rocket_act.cutoff_time is not None) if rocket_act is not None else (thrust_model.cutoff_time is not None)
+        )
+        last_t = rocket_act.thrust_state if rocket_act is not None else 0.0
+        last_gx = rocket_act.gx_state if rocket_act is not None else 0.0
+        last_gy = rocket_act.gy_state if rocket_act is not None else 0.0
+
         state_dict: CatchState = {
             "t": t_now,
             "arm_q": arm_q,
@@ -256,17 +281,42 @@ def run_catch_episode(
             "contact_fn_pin": np.array([float(cw["top_fn_pin"]), float(cw["bot_fn_pin"])], dtype=float),
             "rocket_pos": st["pos"],
             "rocket_pin_pos": st["pin_pos"],
+            "rocket_quat": st["quat"],
             "rocket_vel": st["vel"],
             "rocket_euler_deg": st["euler_deg"],
             "rocket_omega": st["omega"],
-            "engine_cutoff": thrust_model.cutoff_time is not None,
+            "engine_cutoff": engine_cutoff_flag,
             "fz_total": float(cw["top_fz"] + cw["bot_fz"]),
+            "rocket_thrust_kN": float(last_t),
+            "rocket_gimbal_rad": np.array([last_gx, last_gy], dtype=float),
         }
 
         target_dict = trajectory.sample(t_now)
         tau_cmd = controller.update(target_dict, state_dict)
         data.ctrl[0] = float(tau_cmd[0])
         data.ctrl[1] = float(tau_cmd[1])
+
+        if rocket_act is not None:
+            if hasattr(controller, "compute_rocket_command"):
+                r_cmd = controller.compute_rocket_command(state_dict)
+            else:
+                r_cmd = rocket_controller.compute(
+                    pin_pos=st["pin_pos"],
+                    vel=st["vel"],
+                    quat_ib=st["quat"],
+                    omega_b=st["omega"],
+                    arm_q=arm_q,
+                )
+            r_out = rocket_act.apply(model, data, t_now, r_cmd, pin_fn_tot, float(st["pin_pos"][2]))
+            thrust_kN = r_out.thrust_kN
+            gx_deg = math.degrees(r_out.gimbal_x_rad)
+            gy_deg = math.degrees(r_out.gimbal_y_rad)
+            rcs_b = r_out.rcs_torque_b_kNm
+        else:
+            thrust_kN = thrust_model.update(model, data, t_now, pin_fn_tot)
+            gx_deg = 0.0
+            gy_deg = 0.0
+            rcs_b = np.zeros(3, dtype=float)
 
         ty_t, tz_t = get_arm_tip_3d_deflection(model, data, "top")
         ty_b, tz_b = get_arm_tip_3d_deflection(model, data, "bot")
@@ -308,6 +358,9 @@ def run_catch_episode(
             k_d=k_d_log,
             b_d=b_d_log,
             delta_q_bias=bias_log,
+            gimbal_x_deg=gx_deg,
+            gimbal_y_deg=gy_deg,
+            rcs_torque_b=rcs_b,
         )
 
         if renderer is not None and (i % render_3d_every == 0):
@@ -327,10 +380,11 @@ def run_catch_episode(
     arr["pin_max"] = np.maximum(arr["fn_pin_top"], arr["fn_pin_bot"])
     arr["hull_max"] = np.maximum(arr["fn_hull_top"], arr["fn_hull_bot"])
 
+    cutoff_t = rocket_act.cutoff_time if rocket_act is not None else thrust_model.cutoff_time
     metrics = {
         "system": assets.name,
         "flexible": assets.flexible,
-        "engine_cutoff_time_s": float(thrust_model.cutoff_time) if thrust_model.cutoff_time is not None else -1.0,
+        "engine_cutoff_time_s": float(cutoff_t) if cutoff_t is not None else -1.0,
         "peak_pin_fn_kN": float(np.max(arr["pin_max"])),
         "peak_hull_fn_kN": float(np.max(arr["hull_max"])),
         "peak_total_fz_kN": float(np.max(arr["fz_total"])),

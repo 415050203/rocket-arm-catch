@@ -34,6 +34,8 @@ class CatchState(TypedDict, total=False):
     """Booster CoM world position ``(3,)`` (m)."""
     rocket_pin_pos: np.ndarray
     """Booster top catch-pin center world position ``(3,)`` (m)."""
+    rocket_quat: np.ndarray
+    """Booster scalar-first attitude quaternion ``[w, x, y, z]``."""
     rocket_vel: np.ndarray
     """Booster CoM world velocity ``(3,)`` (m/s)."""
     rocket_euler_deg: np.ndarray
@@ -44,6 +46,10 @@ class CatchState(TypedDict, total=False):
     """Whether landing engine cutoff has occurred."""
     fz_total: float
     """Total vertical support force carried by both arms (kN)."""
+    rocket_thrust_kN: float
+    """Current realized main-engine thrust magnitude (kN)."""
+    rocket_gimbal_rad: np.ndarray
+    """Current realized 2D TVC gimbal angles ``[gx, gy]`` (rad)."""
 
 
 class CatchTarget(TypedDict, total=False):

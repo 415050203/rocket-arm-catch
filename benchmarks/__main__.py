@@ -20,13 +20,15 @@ def main(argv: list[str] | None = None) -> None:
             "eval_ctrl",
             "sweep",
             "monte_carlo",
+            "coupled",
             "all",
             "all_post_train",
         ],
         default="steel_align",
         help="Benchmark suite to execute ('all' = Week 1-2 physics; 'all_post_train' = Week 3-4 control & envelope).",
     )
-    parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="PPO checkpoint path.")
+    parser.add_argument("--checkpoint", type=str, default="results/week3_rl/best_policy.pt", help="Arm PPO checkpoint path.")
+    parser.add_argument("--joint-checkpoint", type=str, default="results/week5_coupled_rl/best_policy.pt", help="10-D Joint Coupled PPO checkpoint path.")
     parser.add_argument("--n-trials", type=int, default=500, help="Trials per controller for 'monte_carlo'.")
     parser.add_argument("--workers", type=int, default=8, help="Parallel worker processes.")
     parser.add_argument("--quick", action="store_true", help="Fast smoke mode for 'sweep'.")
@@ -93,6 +95,22 @@ def main(argv: list[str] | None = None) -> None:
                     str(args.workers),
                 ]
             )
+        elif s == "coupled":
+            from benchmarks.eval_coupled import main as run_coupled
+
+            c_args = [
+                "--arm-ckpt",
+                args.checkpoint,
+                "--joint-ckpt",
+                args.joint_checkpoint,
+                "--n-trials",
+                str(args.n_trials),
+                "--workers",
+                str(args.workers),
+            ]
+            if args.no_gif:
+                c_args.append("--no-gif")
+            run_coupled(c_args)
 
 
 if __name__ == "__main__":
