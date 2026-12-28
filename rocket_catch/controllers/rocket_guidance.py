@@ -32,13 +32,13 @@ from rocket_catch.dynamics.rocket_actuators import (
 class RocketCascadeCfg:
     """Critically damped gains for 30 t / 26 m reusable booster terminal catch guidance."""
 
-    kp_xy: float = 0.65
+    kp_xy: float = 1.15
     """Outer-loop CoM lateral position gain (1/s²)."""
-    kd_xy: float = 1.75
-    """Outer-loop CoM lateral velocity damping gain (1/s, ζ ≈ 1.09 critically damped)."""
+    kd_xy: float = 2.30
+    """Outer-loop CoM lateral velocity damping gain (1/s, ζ ≈ 1.07 critically damped)."""
     kd_z: float = 2.40
     """Vertical descent-rate tracking gain (1/s)."""
-    vz_touchdown_m_s: float = -0.60
+    vz_touchdown_m_s: float = -0.55
     """Target vertical speed right at pin touchdown (m/s) for ultra-soft <=600 kN impact."""
     vz_approach_max_m_s: float = -2.40
     """Maximum descent speed during high-altitude approach (m/s)."""
@@ -116,8 +116,8 @@ class RocketCascadeController:
         # 2. Smooth terminal flare descent profile (gentle hover-pause if still off-center near arms)
         vz_des = max(c.vz_approach_max_m_s, c.vz_touchdown_m_s - c.flare_slope_per_s * z_clear)
         lat_err_norm = float(np.linalg.norm(pos_err_xy))
-        if 1.0 < z_clear < 2.6 and lat_err_norm > 0.45:
-            vz_des = max(vz_des, -0.50)
+        if 0.9 < z_clear < 2.6 and lat_err_norm > 0.25:
+            vz_des = max(vz_des, -0.55)
 
         a_z = c.kd_z * (vz_des - float(vel[2]))
         a_cmd = np.array([float(a_xy[0]), float(a_xy[1]), float(a_z)], dtype=float)

@@ -38,7 +38,7 @@ from rocket_catch.tasks.mujoco_rl.coupled_catch.mdp import (
     compute_coupled_observation,
     compute_coupled_step_reward,
 )
-from rocket_catch.trajectories.arm_close import QuinticCloseTrajectory
+from rocket_catch.trajectories.arm_close import TwoStageMechazillaPlanner
 
 
 def sample_approach_ic(
@@ -156,11 +156,11 @@ class CoupledCatchEnv:
         self.rocket_act = RocketActuatorModel(
             self.params.rocket, self.params.contact, self.params.rocket_actuator
         )
-        self.trajectory = QuinticCloseTrajectory.from_degrees(
+        self.arm_planner = TwoStageMechazillaPlanner(
             open_angle_deg=self.cfg.open_angle_deg,
             nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
             corridor_clearance_deg=self.cfg.corridor_clearance_deg,
-            duration_s=self.cfg.close_duration_s,
+            close_trigger_clearance_m=max(self.cfg.close_trigger_clearance_m, 1.90),
         )
 
         # Pre-cache joint addresses for fast stepping
@@ -255,16 +255,16 @@ class CoupledCatchEnv:
 
     def _sample_arm_target(self, pin_pos: np.ndarray, vel: np.ndarray) -> dict[str, np.ndarray]:
         z_clear = max(0.0, float(pin_pos[2]) - self.z_td_pin)
-        v_down = max(-float(vel[2]), 0.45)
-        t_go = z_clear / v_down
-        lat_aligned = (abs(float(pin_pos[1])) <= 0.90) and (abs(float(vel[1])) <= 1.10)
-        if self._t_close_start is None and (
-            (t_go <= 1.35 and z_clear <= self.cfg.close_trigger_clearance_m and lat_aligned)
-            or (z_clear <= 0.75)
-        ):
-            self._t_close_start = self._t_now
-        t_rel = 0.0 if self._t_close_start is None else max(0.0, self._t_now - self._t_close_start)
-        return self.trajectory.sample(t_rel)
+        target = self.arm_planner.sample(
+            t_now=self._t_now,
+            z_clear=z_clear,
+            y_pin=float(pin_pos[1]),
+            vy=float(vel[1]),
+            vz=float(vel[2]),
+        )
+        if self.arm_planner.final_closing_active and self._t_close_start is None:
+            self._t_close_start = self.arm_planner.t_final_start
+        return target
 
     def reset(
         self,
@@ -285,11 +285,11 @@ class CoupledCatchEnv:
         else:
             self._window_tag = "approach" if ic.pin_clearance_z > 3.0 else "terminal"
 
-        self.trajectory = QuinticCloseTrajectory.from_degrees(
+        self.arm_planner = TwoStageMechazillaPlanner(
             open_angle_deg=ic.open_angle_deg,
             nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
             corridor_clearance_deg=self.cfg.corridor_clearance_deg,
-            duration_s=self.cfg.close_duration_s,
+            close_trigger_clearance_m=max(self.cfg.close_trigger_clearance_m, 1.90),
         )
         set_initial_3d_capture_state(self.model, self.data, self.params, ic)
         self.arm_ctrl.reset()

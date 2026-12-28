@@ -29,7 +29,7 @@ from rocket_catch.tasks.mujoco_rl.coupled_catch.mdp import (
     compute_coupled_observation,
 )
 from rocket_catch.tasks.mujoco_rl.ppo.network import ActorCritic, RunningMeanStd
-from rocket_catch.trajectories.arm_close import QuinticCloseTrajectory
+from rocket_catch.trajectories.arm_close import TwoStageMechazillaPlanner
 
 
 class CoupledCatchController(ControllerBase):
@@ -83,7 +83,7 @@ class CoupledCatchController(ControllerBase):
                 else AdmittanceImpedanceController(params=params, m_d=220.0, k_d=14000.0, b_d=2600.0, flex_damp_gain=0.0)
             )
 
-        self.base_trajectory: QuinticCloseTrajectory | None = None
+        self.arm_planner: TwoStageMechazillaPlanner | None = None
         self._hold_pd = AdmittanceImpedanceController(
             params=params, m_d=220.0, k_d=16000.0, b_d=4000.0, flex_damp_gain=0.0
         )
@@ -134,7 +134,7 @@ class CoupledCatchController(ControllerBase):
         self.arm_ctrl.reset()
         self._hold_pd.reset()
         self.rocket_ctrl.reset()
-        self.base_trajectory = None
+        self.arm_planner = None
         self._t_close_start = None
         self._tick = 0
         self._filt_arm_act[:] = 0.0
@@ -146,29 +146,29 @@ class CoupledCatchController(ControllerBase):
 
     def _effective_arm_target(self, state: CatchState) -> CatchTarget:
         t_now = float(state.get("t", 0.0))
-        if self.base_trajectory is None:
+        if self.arm_planner is None:
             arm_q = np.asarray(state["arm_q"], dtype=float)
             init_open_deg = max(14.0, float(np.degrees(max(abs(arm_q[0]), abs(arm_q[1])))))
-            self.base_trajectory = QuinticCloseTrajectory.from_degrees(
+            self.arm_planner = TwoStageMechazillaPlanner(
                 open_angle_deg=init_open_deg,
                 nominal_close_angle_rad=self.params.arm.nominal_close_angle_rad,
                 corridor_clearance_deg=0.75,
-                duration_s=1.05,
+                close_trigger_clearance_m=max(self.close_trigger_clearance_m, 1.90),
             )
 
         pin_pos = np.asarray(state["rocket_pin_pos"], dtype=float)
         vel = np.asarray(state["rocket_vel"], dtype=float)
         z_clear = max(0.0, float(pin_pos[2]) - self.z_td_pin)
-        v_down = max(-float(vel[2]), 0.45)
-        t_go = z_clear / v_down
-        lat_aligned = (abs(float(pin_pos[1])) <= 0.90) and (abs(float(vel[1])) <= 1.10)
-        if self._t_close_start is None and (
-            (t_go <= 1.35 and z_clear <= self.close_trigger_clearance_m and lat_aligned)
-            or (z_clear <= 0.75)
-        ):
-            self._t_close_start = t_now
-        t_rel = 0.0 if self._t_close_start is None else max(0.0, t_now - self._t_close_start)
-        return self.base_trajectory.sample(t_rel)
+        target = self.arm_planner.sample(
+            t_now=t_now,
+            z_clear=z_clear,
+            y_pin=float(pin_pos[1]),
+            vy=float(vel[1]),
+            vz=float(vel[2]),
+        )
+        if self.arm_planner.final_closing_active and self._t_close_start is None:
+            self._t_close_start = self.arm_planner.t_final_start
+        return target
 
     def update(self, target: CatchTarget, state: CatchState) -> np.ndarray:
         """Compute arm root torques (hold wide open until dual gate triggers, then close)."""
