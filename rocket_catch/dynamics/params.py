@@ -180,15 +180,63 @@ class ErrorEnvelopeParams:
 
 
 @dataclass(frozen=True)
+class RocketActuatorParams:
+    """6-DOF main-engine TVC + RCS actuator envelope (adapted from Stage-B 6-DOF model).
+
+    Internal units: ``t - m - s / kN / kN·m``. Engine nozzle sits at ``-11.5 m`` along
+    booster body ``-z_B`` so gimbal deflection produces authentic ``r_T x T_B`` torque.
+    """
+
+    min_thrust_kN: float = 120.0
+    """Minimum throttled main-engine thrust (kN, ~0.41 mg)."""
+    max_thrust_kN: float = 540.0
+    """Maximum main-engine landing thrust (kN, ~1.83 mg)."""
+    engine_pos_b_m: tuple[float, float, float] = (0.0, 0.0, -11.5)
+    """Engine gimbal pivot position in booster body frame relative to CoM (m)."""
+    max_gimbal_rad: float = math.radians(8.0)
+    """Circular 2D TVC gimbal cone limit (rad, 8 deg)."""
+    max_rcs_torque_kNm: tuple[float, float, float] = (320.0, 320.0, 140.0)
+    """Body-frame 3-axis RCS torque limits ``(Mx, My, Mz)`` (kN·m)."""
+    gimbal_tau_s: float = 0.04
+    """First-order hydraulic TVC servo time constant (s)."""
+    throttle_tau_s: float = 0.05
+    """First-order main-engine throttle lag time constant (s)."""
+    cutoff_pin_force_kN: float = 60.0
+    """Total pin contact normal force triggering landing engine cutoff (kN)."""
+    cutoff_ramp_s: float = 0.08
+    """Smooth thrust tail-off duration after pin touchdown trigger (s)."""
+    rcs_post_cutoff_s: float = 0.25
+    """RCS smooth fade-out duration after touchdown so steady suspension is arm-only (s)."""
+
+
+@dataclass(frozen=True)
+class ApproachEnvelopeParams:
+    """High-altitude large-dispersion 3D approach window for coupled rocket+arm capture."""
+
+    pin_clearance_range: tuple[float, float] = (6.0, 10.0)
+    pos_x_range: tuple[float, float] = (-2.0, 2.0)
+    pos_y_range: tuple[float, float] = (-2.0, 2.0)
+    vel_x_range: tuple[float, float] = (-2.0, 2.0)
+    vel_y_range: tuple[float, float] = (-2.0, 2.0)
+    vel_z_range: tuple[float, float] = (-3.5, -1.5)
+    tilt_deg_range: tuple[float, float] = (-8.0, 8.0)
+    yaw_deg_range: tuple[float, float] = (-15.0, 15.0)
+    omega_xy_range: tuple[float, float] = (-0.10, 0.10)
+    omega_z_range: tuple[float, float] = (-0.12, 0.12)
+
+
+@dataclass(frozen=True)
 class SystemParams:
     """Base aggregate parameter container for catch-arm and booster systems."""
 
     name: str = "BASE"
     unit_system: Literal["t-m-s", "kg-m-s"] = "t-m-s"
     rocket: RocketParams = field(default_factory=RocketParams)
+    rocket_actuator: RocketActuatorParams = field(default_factory=RocketActuatorParams)
     arm: CatchArmParams = field(default_factory=CatchArmParams)
     contact: ContactSafetyParams = field(default_factory=ContactSafetyParams)
     error_envelope: ErrorEnvelopeParams = field(default_factory=ErrorEnvelopeParams)
+    approach_envelope: ApproachEnvelopeParams = field(default_factory=ApproachEnvelopeParams)
     # Calibrated FSM multipliers (Week 2 QEM + f1/zeta1 calibration)
     fsm_stiffness_scale: float = 1.00530
     fsm_damping_beta_horiz: float = 0.002103

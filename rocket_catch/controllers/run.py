@@ -1,4 +1,4 @@
-"""Unified CLI runner for 3D 6-DOF rocket catch simulation."""
+"""Unified CLI runner for 3D 6-DOF rocket catch simulation (arm-only & rocket-arm coupled)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from rocket_catch.assets import get_system, list_systems
+from rocket_catch.controllers.coupled import CoupledCatchController
 from rocket_catch.controllers.impedance import AdmittanceImpedanceController
 from rocket_catch.controllers.pd import RootPDController
 from rocket_catch.controllers.rl_vic import RLVariableImpedanceController
@@ -26,15 +27,21 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "-c",
         "--control",
-        choices=["pd", "impedance", "rl_vic"],
+        choices=["pd", "impedance", "rl_vic", "coupled_imp", "coupled_arm_ppo", "coupled_joint_ppo"],
         default="pd",
-        help="Controller type: Level 1 'pd', Level 2 'impedance', or Level 3 'rl_vic' (PPO).",
+        help="Controller mode: arm-only ('pd', 'impedance', 'rl_vic') or coupled rocket+arm.",
     )
     parser.add_argument(
         "--checkpoint",
         type=str,
         default="results/week3_rl/best_policy.pt",
-        help="PPO checkpoint path for '--control rl_vic'.",
+        help="6-D Arm PPO checkpoint path.",
+    )
+    parser.add_argument(
+        "--joint-checkpoint",
+        type=str,
+        default="results/week5_coupled_rl/best_policy.pt",
+        help="10-D Joint Coupled PPO checkpoint path.",
     )
     parser.add_argument(
         "-m",
@@ -43,7 +50,10 @@ def main(argv: list[str] | None = None) -> None:
         default="headless",
         help="Execution mode: headless metrics or render 3D multi-view GIF.",
     )
+    parser.add_argument("--dx", type=float, default=0.0, help="Initial rocket longitudinal offset dx (m).")
     parser.add_argument("--dy", type=float, default=0.35, help="Initial rocket lateral offset dy (m).")
+    parser.add_argument("--pin-clearance", type=float, default=1.20, help="Initial catch-pin altitude clearance (m).")
+    parser.add_argument("--vx", type=float, default=0.0, help="Initial rocket longitudinal velocity vx (m/s).")
     parser.add_argument("--vy", type=float, default=0.60, help="Initial rocket lateral velocity vy (m/s).")
     parser.add_argument("--vz", type=float, default=-1.30, help="Initial rocket vertical descent vz (m/s).")
     parser.add_argument("--roll", type=float, default=2.0, help="Initial rocket roll error (deg).")
@@ -62,13 +72,29 @@ def main(argv: list[str] | None = None) -> None:
         ctrl = RootPDController(params)
     elif args.control == "impedance":
         ctrl = AdmittanceImpedanceController(params)
-    else:
+    elif args.control == "rl_vic":
         ckpt_path = Path(args.checkpoint)
         ctrl = RLVariableImpedanceController(
             params, checkpoint_path=ckpt_path if ckpt_path.exists() else None
         )
         if not ctrl.is_trained:
             print(f"[WARN] Checkpoint '{ckpt_path}' not found; running Level-3 VIC at zero-action baseline.")
+    elif args.control == "coupled_imp":
+        ctrl = CoupledCatchController(params, coupled_corridor=True)
+    elif args.control == "coupled_arm_ppo":
+        ckpt_path = Path(args.checkpoint)
+        arm_c = RLVariableImpedanceController(params, checkpoint_path=ckpt_path if ckpt_path.exists() else None)
+        ctrl = CoupledCatchController(params, arm_controller=arm_c, coupled_corridor=True)
+    else:
+        j_path = Path(args.joint_checkpoint)
+        ctrl = CoupledCatchController(
+            params,
+            joint_checkpoint_path=j_path if j_path.exists() else None,
+            coupled_corridor=True,
+        )
+        if not ctrl.is_joint_rl:
+            print(f"[WARN] Joint checkpoint '{j_path}' not found; running Coupled Cascade + Impedance baseline.")
+
     traj = QuinticCloseTrajectory.from_degrees(
         open_angle_deg=14.0,
         nominal_close_angle_rad=params.arm.nominal_close_angle_rad,
@@ -76,8 +102,9 @@ def main(argv: list[str] | None = None) -> None:
         duration_s=1.10,
     )
     ic = CatchInitialCondition(
-        rocket_pos_xy=(params.rocket.nominal_x, args.dy),
-        rocket_vel_xyz=(0.0, args.vy, args.vz),
+        rocket_pos_xy=(params.rocket.nominal_x + args.dx, args.dy),
+        pin_clearance_z=args.pin_clearance,
+        rocket_vel_xyz=(args.vx, args.vy, args.vz),
         rocket_euler_deg=(args.roll, args.pitch, args.yaw),
         rocket_omega_xyz=(0.02, -0.02, 0.03),
     )
